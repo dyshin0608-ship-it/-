@@ -99,6 +99,9 @@ def main():
     ap.add_argument("--voice", required=True)
     ap.add_argument("--pace", type=float, default=6.0)
     ap.add_argument("--retry", type=int, default=3)
+    ap.add_argument("--filler", default="",
+                    help="묶음 끝에 붙일 버리는 문장. 모델이 끝에서 말을 끊는 일이\n"
+                         "있어, 잘림이 이 문장으로 가게 한다. 자를 때 버린다.")
     a = ap.parse_args()
 
     key = read_key()
@@ -107,7 +110,8 @@ def main():
             a.manifest.read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
     a.outdir.mkdir(parents=True, exist_ok=True)
 
-    print(f"모델 {a.model} / 목소리 {a.voice} / {len(rows)}묶음")
+    print(f"모델 {a.model} / 목소리 {a.voice} / {len(rows)}묶음"
+          + (f" / 끝에 버리는 문장 붙임" if a.filler else ""))
     done, total = [], 0.0
     for r in rows:
         n, frm, to, _, _, fname = r[0], r[1], r[2], r[3], r[4], r[5]
@@ -121,6 +125,8 @@ def main():
             done.append((n, frm, to, out, d)); total += d
             continue
         text = (base / fname).read_text(encoding="utf-8").strip()
+        if a.filler:
+            text += "\n" + a.filler
         for att in range(a.retry):
             if done or att:
                 time.sleep(a.pace if not att else min(60, 10 * (2 ** att)))

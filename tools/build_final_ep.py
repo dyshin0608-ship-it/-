@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-build_final_ep2.py — 2편 줄 음성을 이어 붙이고 타임코드를 낸다.
+build_final_ep.py — 줄 음성을 이어 붙이고 타임코드와 자막을 낸다.
+
+편마다 경로만 바꿔 쓴다. 기본값은 2편이다.
 
   audio_ep2/<ID>.mp3
         ↓
@@ -78,17 +80,21 @@ def pcm(path: Path) -> np.ndarray:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="2편 통합 음성·타임코드 생성")
+    ap = argparse.ArgumentParser(description="통합 음성·타임코드·자막 생성")
+    ap.add_argument("--script", type=Path, default=SCRIPT)
+    ap.add_argument("--audio", type=Path, default=AUDIO)
+    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--skip", type=Path, default=SKIP)
     ap.add_argument("--gap", type=float, default=0.45, help="같은 구간 줄 사이 간격(초)")
     ap.add_argument("--section-gap", type=float, default=1.0, help="구간 전환 간격(초)")
     a = ap.parse_args()
 
     pairs = [l.split("\t", 1) for l in
-             SCRIPT.read_text(encoding="utf-8").splitlines() if l.strip()]
+             a.script.read_text(encoding="utf-8").splitlines() if l.strip()]
     text_of = dict(pairs)
     skip = set()
-    if SKIP.is_file():
-        skip = {l.strip() for l in SKIP.read_text(encoding="utf-8").splitlines()
+    if a.skip.is_file():
+        skip = {l.strip() for l in a.skip.read_text(encoding="utf-8").splitlines()
                 if l.strip() and not l.lstrip().startswith("#")}
         unknown = skip - set(text_of)
         if unknown:
@@ -96,17 +102,17 @@ def main():
     ids = [p for p, _ in pairs if p not in skip]
     if skip:
         print(f"제외: {' '.join(sorted(skip))}  ({len(pairs)}줄 → {len(ids)}줄)")
-    missing = [i for i in ids if not (AUDIO / f"{i}.mp3").is_file()]
+    missing = [i for i in ids if not (a.audio / f"{i}.mp3").is_file()]
     if missing:
         sys.exit(f"[오류] 음성이 없는 줄: {' '.join(missing)}")
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    a.out.mkdir(parents=True, exist_ok=True)
     rows, cursor, prev = [], 0.0, None
     for pid in ids:
         sec = pid[0]
         if prev is not None:
             cursor += a.section_gap if sec != prev else a.gap
-        d = dur(AUDIO / f"{pid}.mp3")
+        d = dur(a.audio / f"{pid}.mp3")
         rows.append({"id": pid, "start": cursor, "end": cursor + d})
         cursor += d
         prev = sec
@@ -114,33 +120,33 @@ def main():
 
     buf = np.zeros(int(round(total * SR)) + SR // 2, dtype=np.int32)
     for r in rows:
-        seg = pcm(AUDIO / f"{r['id']}.mp3")
+        seg = pcm(a.audio / f"{r['id']}.mp3")
         off = int(round(r["start"] * SR))
         end = min(off + seg.size, buf.size)
         buf[off:end] += seg[: end - off]
     buf = np.clip(buf, -32768, 32767).astype("<i2")
     buf = buf[: int(round(rows[-1]["end"] * SR)) + int(0.3 * SR)]
 
-    full = OUT / "narration_full.mp3"
+    full = a.out / "narration_full.mp3"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR),
                     "-ac", "1", "-i", "pipe:0", "-b:a", "192k", str(full)],
                    input=buf.tobytes(), check=True)
 
-    with (OUT / "timeline.csv").open("w", encoding="utf-8-sig", newline="") as f:
+    with (a.out / "timeline.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["ID", "시작", "끝"])
         for r in rows:
             w.writerow([r["id"], tc(r["start"]), tc(r["end"])])
 
-    with (OUT / "narration.srt").open("w", encoding="utf-8") as f:
+    with (a.out / "narration.srt").open("w", encoding="utf-8") as f:
         for i, r in enumerate(rows, 1):
             body = "\n".join(wrap2(text_of[r["id"]]))
             f.write(f"{i}\n{srt_tc(r['start'])} --> {srt_tc(r['end'])}\n{body}\n\n")
 
     real = dur(full)
     print(f"{full}  {int(real//60)}분 {real%60:.1f}초  {full.stat().st_size//1024}KB")
-    print(f"{OUT}/narration.srt  {len(rows)}개")
-    print(f"{OUT}/timeline.csv  {len(rows)}줄  (계산값 {tc(total)})")
+    print(f"{a.out}/narration.srt  {len(rows)}개")
+    print(f"{a.out}/timeline.csv  {len(rows)}줄  (계산값 {tc(total)})")
     cur = None
     for r in rows:
         if r["id"][0] != cur:
