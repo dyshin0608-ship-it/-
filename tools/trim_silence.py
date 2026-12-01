@@ -40,7 +40,31 @@ def speech_span(p: Path):
     idx = np.where(env > THRESH)[0]
     if idx.size == 0:
         return None
-    return idx[0] * WIN, (idx[-1] + 1) * WIN, a.size / PROBE_SR
+    first, last = idx[0], idx[-1]
+
+    # 끝에 붙은 '다음 줄 조각' 떼어내기.
+    # 경계를 무음 한가운데에서 자르다 보니 다음 줄의 첫 음절이 0.05초쯤
+    # 묻어 들어오는 일이 있다. 짧은 무음으로 끊긴 짧은 꼬리는 본문이 아니다.
+    gap_min = int(0.08 / WIN)        # 이만큼 조용하면 끊긴 것으로 본다
+    frag_max = int(0.30 / WIN)       # 그 뒤가 이보다 짧으면 조각으로 본다
+    i = last
+    while i > first:
+        if env[i] <= THRESH:
+            j = i
+            while j > first and env[j] <= THRESH:
+                j -= 1
+            if (i - j) >= gap_min and (last - i) <= frag_max:
+                last = j
+                i = j
+                continue
+            break
+        i -= 1
+    # 떼어낸 조각이 시작하는 지점. 뒤 여백이 여기를 넘으면 조각이 되돌아온다.
+    limit = a.size / PROBE_SR
+    after = np.where(idx > last)[0]
+    if after.size:
+        limit = idx[after[0]] * WIN
+    return first * WIN, (last + 1) * WIN, a.size / PROBE_SR, limit
 
 
 def main():
@@ -63,13 +87,15 @@ def main():
         sp = speech_span(f)
         if sp is None:
             print(f"  {pid}: 말소리를 찾지 못함 — 건너뜀"); continue
-        s, e, total = sp
+        s, e, total, limit = sp
         ss = max(0.0, s - a.head)
-        dur = min(total, e + a.tail) - ss
+        end = min(total, e + a.tail, max(e, limit - 0.02))
+        dur = end - ss
         before += total
         after += dur
         if a.dry_run:
-            print(f"  {pid}  {total:5.2f}s → {dur:5.2f}s  (앞 {s:.2f} 뒤 {total-e:.2f})")
+            mark = "  조각 제거" if limit < total - 0.01 else ""
+            print(f"  {pid}  {total:5.2f}s → {dur:5.2f}s  (앞 {s:.2f} 뒤 {total-e:.2f}){mark}")
             continue
         tmp = f.with_suffix(".trim.mp3")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{ss:.3f}",
