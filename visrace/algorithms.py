@@ -226,6 +226,25 @@ ALGORITHMS: dict[str, Tuple[str, Callable[[List[int]], Iterator[Event]], str]] =
 }
 
 
+#: Korean names, for the Korean build of the video. Kept beside the registry
+#: rather than inside it so the English tuple shape stays as callers expect.
+LABELS_KO = {
+    "bubble": "버블 정렬",
+    "insertion": "삽입 정렬",
+    "selection": "선택 정렬",
+    "cocktail": "칵테일 정렬",
+    "gnome": "그놈 정렬",
+    "shell": "셸 정렬",
+    "quick": "퀵 정렬",
+    "merge": "병합 정렬",
+    "heap": "힙 정렬",
+}
+
+
+def label_for(key: str, lang: str = "en") -> str:
+    return LABELS_KO[key] if lang == "ko" else ALGORITHMS[key][0]
+
+
 class Trace:
     """Replayable recording of one algorithm run."""
 

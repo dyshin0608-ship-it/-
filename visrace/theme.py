@@ -77,25 +77,50 @@ def mix(a, b, t: float):
 # ---------------------------------------------------------------- type
 _INTER = "/usr/share/fonts/opentype/inter/Inter{}.otf"
 _MONO = "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-{}.ttf"
-#: a Hangul-capable fallback, for Korean-labelled variants
+#: Inter and JetBrains Mono have no Hangul; this is the only installed face
+#: that does, so every weight of the Korean build comes from it.
 HANGUL = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+
+_LANG = "en"
+
+
+def use_language(lang: str) -> None:
+    """Switch the typeface set. Korean text renders as empty boxes in Inter."""
+    global _LANG
+    if lang not in ("en", "ko"):
+        raise ValueError(f"unknown language {lang!r}")
+    _LANG = lang
+
+
+def language() -> str:
+    return _LANG
 
 
 def display(size: int):
+    if _LANG == "ko":
+        return ImageFont.truetype(HANGUL, size)
     return ImageFont.truetype(_INTER.format("Display-ExtraBold"), size)
 
 
 def semibold(size: int):
+    if _LANG == "ko":
+        return ImageFont.truetype(HANGUL, size)
     return ImageFont.truetype(_INTER.format("-SemiBold"), size)
 
 
 def regular(size: int):
+    if _LANG == "ko":
+        return ImageFont.truetype(HANGUL, size)
     return ImageFont.truetype(_INTER.format("-Regular"), size)
 
 
 def mono(size: int):
+    if _LANG == "ko":
+        return ImageFont.truetype(HANGUL, size)
     return ImageFont.truetype(_MONO.format("Bold"), size)
 
 
 def mono_regular(size: int):
+    if _LANG == "ko":
+        return ImageFont.truetype(HANGUL, size)
     return ImageFont.truetype(_MONO.format("Regular"), size)
