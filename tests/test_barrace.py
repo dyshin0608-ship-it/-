@@ -1,0 +1,221 @@
+"""The data race: data handling, ranking, frames and upload copy.
+
+The data is fetched, not generated, so these tests guard the join between a
+real dataset and the drawing -- interpolation that must land exactly on
+reported years, a ranking that must not reorder on ties, and copy that must
+quote the source.
+"""
+
+import json
+
+import pytest
+
+from barrace import data as bd
+from barrace.publish import copy_for, thumbnail
+from barrace.render import Board, _axis_ticks, draw_frame
+
+
+@pytest.fixture(scope="module")
+def series():
+    return bd.load()
+
+
+# ---------------------------------------------------------------- dataset
+
+
+def test_dataset_is_real_world_bank_data(series):
+    assert series.indicator == "SP.POP.TOTL"
+    assert "worldbank" in series.source.lower()
+    assert series.years[0] == 1960 and series.years[-1] >= 2024
+    assert len(series.codes) > 150
+
+
+def test_every_country_has_a_value_for_every_year(series):
+    for code, values in series.values.items():
+        assert len(values) == len(series.years), code
+        assert all(v > 0 for v in values), code
+
+
+def test_aggregates_were_filtered_out(series):
+    """The World Bank mixes 'World' and income groups into country/all."""
+    names = {n.lower() for n in series.names.values()}
+    for aggregate in ("world", "high income", "euro area", "arab world"):
+        assert aggregate not in names
+
+
+def test_known_figures_match_the_source(series):
+    i = series.years.index(1960)
+    assert round(series.values["KOR"][i] / 1e6) == 25
+    assert round(series.values["IND"][-1] / 1e6) == 1451
+
+
+# ------------------------------------------------------------ interpolation
+
+
+def test_integer_steps_land_exactly_on_reported_years(series):
+    for t in (0, 10, 30, len(series.years) - 1):
+        assert series.at(t)["CHN"] == series.values["CHN"][t]
+
+
+def test_interpolation_sits_between_its_neighbours(series):
+    lo, hi = series.values["IND"][0], series.values["IND"][1]
+    mid = series.at(0.5)["IND"]
+    assert lo < mid < hi
+    assert mid == pytest.approx((lo + hi) / 2)
+
+
+def test_time_is_clamped_at_both_ends(series):
+    assert series.at(-5)["CHN"] == series.values["CHN"][0]
+    assert series.at(9999)["CHN"] == series.values["CHN"][-1]
+    assert series.year_label(-5) == series.years[0]
+    assert series.year_label(9999) == series.years[-1]
+
+
+# ---------------------------------------------------------------- ranking
+
+
+def test_ranking_is_highest_first_and_the_right_length(series):
+    top = bd.ranking(series.at(len(series.years) - 1), 12)
+    assert len(top) == 12
+    assert [v for _, v in top] == sorted((v for _, v in top), reverse=True)
+    assert top[0][0] == "IND" and top[1][0] == "CHN"
+
+
+def test_ties_break_deterministically():
+    tied = {"BBB": 10.0, "AAA": 10.0, "CCC": 9.0}
+    assert [c for c, _ in bd.ranking(tied, 3)] == ["AAA", "BBB", "CCC"]
+
+
+def test_india_passes_china_once_in_the_data(series):
+    """The episode is built on this moment; if it moved, the hook is wrong."""
+    leaders = [bd.ranking(series.at(t), 1)[0][0] for t in range(len(series.years))]
+    assert leaders[0] == "CHN" and leaders[-1] == "IND"
+    switches = [i for i in range(1, len(leaders)) if leaders[i] != leaders[i - 1]]
+    assert len(switches) == 1
+    assert series.years[switches[0]] == 2021
+
+
+def test_overtakes_reports_only_upward_moves():
+    before = ["A", "B", "C"]
+    after = ["B", "A", "C"]
+    assert bd.overtakes(before, after) == [("B", 0)]
+    assert bd.overtakes(before, before) == []
+
+
+def test_overtakes_ignores_newcomers():
+    assert bd.overtakes(["A", "B"], ["C", "A", "B"]) == []
+
+
+@pytest.mark.parametrize("value,expected", [
+    (1_450_935_791, "1.45B"), (340_003_797, "340.0M"),
+    (25_012_374, "25.0M"), (9_400, "9.40K"), (512, "512"),
+    (1_408_975_000, "1.41B"), (9_900_000, "9.90M"),
+])
+def test_compact_formatting(value, expected):
+    """Three significant figures: two decimals under 10, one above."""
+    assert bd.compact(value) == expected
+
+
+# ------------------------------------------------------- Korean copy helpers
+
+
+def test_korean_names_cover_every_country_that_can_reach_the_board(series):
+    seen = set()
+    for t in range(len(series.years)):
+        seen |= {c for c, _ in bd.ranking(series.at(t), 15)}
+    missing = sorted(c for c in seen if c not in bd.KO_NAMES)
+    assert not missing, f"no Korean name for {missing}"
+
+
+@pytest.mark.parametrize("word,expected", [
+    ("인도", "로"), ("중국", "으로"), ("미국", "으로"),
+    ("브라질", "으로"), ("India", "로"),
+])
+def test_particle_agrees_with_the_final_consonant(word, expected):
+    assert bd.particle(word, "으로", "로") == expected
+
+
+def test_ko_name_falls_back_to_the_english_name():
+    assert bd.ko_name("ZZZ", "Narnia") == "Narnia"
+    assert bd.ko_name("KOR") == "대한민국"
+
+
+# ---------------------------------------------------------------- rendering
+
+
+def test_axis_ticks_are_inside_the_range_and_ascending():
+    ticks = _axis_ticks(1.45e9)
+    assert ticks == sorted(ticks)
+    assert all(0 < t <= 1.45e9 * 1.02 for t in ticks)
+    assert _axis_ticks(0) == []
+
+
+def test_board_eases_towards_the_target_order(series):
+    board = Board(rows=5)
+    vals = series.at(0)
+    order = [c for c, _ in bd.ranking(vals, 40)]
+    for _ in range(80):
+        board.update(order, vals)
+    for i, code in enumerate(order[:5]):
+        assert board.pos[code] == pytest.approx(i, abs=0.05)
+
+
+def test_board_drops_rows_that_slide_off_the_board(series):
+    board = Board(rows=3)
+    first = ["A", "B", "C", "D"]
+    vals = {c: 10 - i for i, c in enumerate(first)}
+    for _ in range(40):
+        board.update(first, vals)
+    later = ["B", "C", "D"]
+    for _ in range(80):
+        board.update(later, {c: vals[c] for c in later})
+    assert "A" not in board.pos
+
+
+@pytest.mark.parametrize("size", [(1920, 1080), (1080, 1080), (960, 540)])
+def test_frames_render_at_the_requested_size(series, size):
+    board = Board(rows=10)
+    vals = series.at(30)
+    order = [c for c, _ in bd.ranking(vals, 40)]
+    board.update(order, vals)
+    im = draw_frame(series, board, vals, 1990, size, "TITLE", "KOR", "sub")
+    assert im.size == size and im.mode == "RGB"
+
+
+def test_highlight_changes_the_frame(series):
+    board = Board(rows=10)
+    vals = series.at(len(series.years) - 1)
+    order = [c for c, _ in bd.ranking(vals, 40)]
+    for _ in range(30):
+        board.update(order, vals)
+    plain = draw_frame(series, board, vals, 2024, (960, 540), "T", "", "s")
+    lit = draw_frame(series, board, vals, 2024, (960, 540), "T", "IND", "s")
+    assert plain.tobytes() != lit.tobytes()
+
+
+# ---------------------------------------------------------------- publish
+
+
+def test_thumbnail_is_the_size_youtube_wants(series):
+    assert thumbnail(series, "WHO HAS THE MOST PEOPLE?").size == (1280, 720)
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_copy_titles_fit_and_cite_the_source(series, lang):
+    text = copy_for(series, lang)
+    titles = [ln.split(". ", 1)[1].split("   (")[0]
+              for ln in text.splitlines() if ln[:2] in ("1.", "2.", "3.")]
+    assert titles and all(len(t) <= 100 for t in titles)
+    assert "World Bank" in text and "SP.POP.TOTL" in text
+
+
+def test_korean_copy_uses_korean_names_and_right_particles(series):
+    text = copy_for(series, "ko")
+    assert "중국에서 인도로" in text
+    assert "China에서" not in text
+    assert "인도으로" not in text
+
+
+def test_copy_states_the_figures_are_unaltered(series):
+    assert "unaltered" in copy_for(series, "en")
+    assert "그대로 사용" in copy_for(series, "ko")

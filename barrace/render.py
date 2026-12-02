@@ -1,0 +1,181 @@
+"""Bar chart race frames.
+
+Horizontal bars ranked by value, sliding as the ranking changes. Identity is
+carried by a name on every bar, never by colour: the bars are one hue, because
+colouring them by value in a list that is *sorted* by value would make colour
+encode rank, and a country would change colour the moment it was overtaken.
+The one exception follows an entity rather than a position -- a chosen country
+keeps the accent colour wherever it sits, which is what lets a viewer track it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Sequence
+
+from PIL import Image, ImageDraw
+
+from visrace import theme
+from visrace.render import fit
+
+from .data import Series, compact, ranking
+
+BAR_HUE = (0x33, 0x8C, 0xED)
+GRID = (0x2B, 0x2B, 0x2B)
+
+
+@dataclass
+class Board:
+    """Eased bar positions, so rank changes slide instead of snapping."""
+
+    rows: int
+    smoothing: float = 0.18
+    pos: Dict[str, float] = field(default_factory=dict)
+    flash: Dict[str, float] = field(default_factory=dict)
+    axis_max: float = 0.0
+
+    def update(self, order: Sequence[str], values: Dict[str, float]) -> None:
+        targets = {c: i for i, c in enumerate(order)}
+        for c, target in targets.items():
+            if c not in self.pos:
+                # enter from just below the visible board rather than popping in
+                self.pos[c] = max(float(target), self.rows + 0.5)
+            self.pos[c] += (target - self.pos[c]) * self.smoothing
+        for c in list(self.pos):
+            if c not in targets:
+                self.pos[c] += (self.rows + 1.5 - self.pos[c]) * self.smoothing
+                if self.pos[c] > self.rows + 1.2:
+                    del self.pos[c]
+        self.flash = {c: v * 0.90 for c, v in self.flash.items() if v > 0.03}
+
+        visible = [c for c in order[:self.rows]]
+        peak = max((values[c] for c in visible), default=1.0)
+        # ease the axis too, or every overtake makes the whole chart twitch
+        self.axis_max = peak if not self.axis_max else (
+            self.axis_max + (peak - self.axis_max) * 0.12)
+
+    def mark(self, code: str) -> None:
+        self.flash[code] = 1.0
+
+    def drawable(self) -> List[str]:
+        inside = [c for c, p in self.pos.items() if p < self.rows + 1.0]
+        return sorted(inside, key=lambda c: -self.pos[c])
+
+
+def _axis_ticks(peak: float, count: int = 4) -> List[float]:
+    if peak <= 0:
+        return []
+    step = peak / count
+    mag = 10 ** int(f"{step:e}".split("e")[1])
+    for mult in (1, 2, 2.5, 5, 10):
+        if mag * mult >= step:
+            step = mag * mult
+            break
+    ticks, v = [], step
+    while v < peak * 1.02:
+        ticks.append(v)
+        v += step
+    return ticks
+
+
+def draw_frame(series: Series, board: Board, values: Dict[str, float],
+               year: int, size=(1920, 1080), title: str = "",
+               highlight: str = "", subtitle: str = "") -> Image.Image:
+    w, h = size
+    s = w / 1920
+    im = Image.new("RGB", (w, h), theme.SURFACE)
+    d = ImageDraw.Draw(im)
+
+    margin = round(64 * s)
+    head_h = round(190 * s)
+    # tall enough for the axis labels AND the source line: at 74px they
+    # collided on the same row
+    foot_h = round(118 * s)
+    label_w = round(330 * s)
+    value_w = round(190 * s)
+
+    chart_x = margin + label_w
+    chart_w = w - chart_x - margin - value_w
+    chart_y = head_h
+    chart_h = h - head_h - foot_h
+    row_h = chart_h / board.rows
+    bar_h = row_h * 0.74
+
+    # ---- header -----------------------------------------------------
+    tf = fit(d, title, w - margin * 2 - round(430 * s), theme.display,
+             round(66 * s), floor=30)
+    d.text((margin, round(46 * s)), title, font=tf, fill=theme.TEXT_PRIMARY)
+    if subtitle:
+        sf = fit(d, subtitle, w - margin * 2 - round(430 * s), theme.regular,
+                 round(31 * s), floor=16)
+        d.text((margin, round(46 * s) + round(78 * s)), subtitle,
+               font=sf, fill=theme.TEXT_SECONDARY)
+
+    yf = theme.mono(round(118 * s))
+    ytxt = str(year)
+    yw = d.textlength(ytxt, font=yf)
+    d.text((w - margin - yw, round(42 * s)), ytxt, font=yf, fill=theme.TEXT_PRIMARY)
+
+    # ---- recessive value grid ---------------------------------------
+    gf = theme.mono_regular(round(22 * s))
+    for tick in _axis_ticks(board.axis_max):
+        gx = chart_x + chart_w * (tick / board.axis_max)
+        d.line([(gx, chart_y), (gx, chart_y + chart_h)], fill=GRID, width=1)
+        lab = compact(tick)
+        d.text((gx - d.textlength(lab, font=gf) / 2, chart_y + chart_h + round(8 * s)),
+               lab, font=gf, fill=theme.TEXT_FAINT)
+
+    # ---- bars --------------------------------------------------------
+    name_f = theme.semibold(round(32 * s))
+    val_f = theme.mono(round(31 * s))
+    rank_f = theme.mono_regular(round(26 * s))
+
+    for code in board.drawable():
+        p = board.pos[code]
+        y = chart_y + p * row_h + (row_h - bar_h) / 2
+        if y > chart_y + chart_h:
+            continue
+        value = values.get(code, 0.0)
+        frac = 0.0 if board.axis_max <= 0 else max(0.0, value / board.axis_max)
+        bw = max(2.0, chart_w * frac)
+
+        colour = BAR_HUE
+        if code == highlight:
+            colour = theme.FINISHED
+        flash = board.flash.get(code, 0.0)
+        if flash > 0.03:
+            colour = theme.mix(colour, theme.COMPARING, flash ** 0.5)
+
+        # fade rows that are sliding out of the board
+        if p > board.rows - 1:
+            k = max(0.0, 1.0 - (p - (board.rows - 1)))
+            colour = theme.mix(theme.SURFACE, colour, k)
+            ink = theme.mix(theme.SURFACE, theme.TEXT_PRIMARY, k)
+            faint = theme.mix(theme.SURFACE, theme.TEXT_SECONDARY, k)
+        else:
+            ink, faint = theme.TEXT_PRIMARY, theme.TEXT_SECONDARY
+
+        radius = min(round(6 * s), int(bar_h // 2))
+        d.rounded_rectangle([chart_x, y, chart_x + bw, y + bar_h],
+                            radius=radius, fill=colour)
+
+        name = series.names.get(code, code)
+        nf = name_f
+        while d.textlength(name, font=nf) > label_w - round(58 * s) and nf.size > 16:
+            nf = theme.semibold(nf.size - 2)
+        nw = d.textlength(name, font=nf)
+        ty = y + (bar_h - nf.size) / 2 - round(3 * s)
+        d.text((chart_x - round(18 * s) - nw, ty), name, font=nf, fill=ink)
+
+        place = f"{int(round(p)) + 1}"
+        d.text((margin, ty + round(3 * s)), place, font=rank_f, fill=faint)
+
+        vtxt = compact(value)
+        d.text((chart_x + bw + round(16 * s), ty), vtxt, font=val_f, fill=faint)
+
+    # ---- footer -------------------------------------------------------
+    ff = theme.mono_regular(round(23 * s))
+    d.text((margin, h - round(40 * s)),
+           f"{series.indicator_name}  ·  {series.source}  ·  {series.indicator}",
+           font=ff, fill=theme.TEXT_FAINT)
+    return im
