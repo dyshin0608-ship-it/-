@@ -20,7 +20,7 @@ import tempfile
 from visrace.audio import Mixer, value_to_hz
 from visrace.overlays import hook as hook_overlay
 
-from .data import load, overtakes, ranking
+from .data import explain, load, overtakes, ranking
 from .render import Board, draw_frame
 
 PRESETS = {
@@ -47,7 +47,7 @@ def build(args) -> str:
 
     title = args.title or f"{series.indicator_name.upper()} {series.years[0]}–{series.years[-1]}"
     subtitle = args.subtitle or (
-        f"Top {args.rows} countries · {series.source.split(' (')[0]}")
+        f"{explain(series)}  ·  top {args.rows} countries")
 
     def t_at(frame: int) -> float:
         if frame < intro_f:

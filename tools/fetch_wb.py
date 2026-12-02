@@ -98,6 +98,9 @@ def build(indicator: str, name: str, y0: int, y1: int, min_countries: int = 60,
         "years": years,
         "countries": {c: {"name": countries[c]["name"],
                           "region": countries[c]["region"]["value"],
+                          # drives the flag; the chart is far easier to read
+                          # with one beside each name
+                          "iso2": (countries[c].get("iso2Code") or "").strip().upper(),
                           "values": kept[c]}
                       for c in sorted(kept)},
     }

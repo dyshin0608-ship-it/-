@@ -17,6 +17,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from visrace import theme
+
+from . import flags
 from visrace.overlays import wrap
 from visrace.render import fit
 
@@ -63,8 +65,9 @@ def thumbnail(series: Series, headline: str, rows: int = 5,
     val_f = theme.mono(24)
     for i, (code, value) in enumerate(final):
         top = PAD + i * row_h
-        d.text((right_x, top), series.names[code][:18], font=name_f,
-               fill=theme.TEXT_PRIMARY)
+        fw = flags.paste(im, series.iso2.get(code, ""), right_x, top + 13, 26)
+        d.text((right_x + (fw + 10 if fw else 0), top),
+               series.names[code][:18], font=name_f, fill=theme.TEXT_PRIMARY)
         bar_y = top + 36
         bw = max(6, int(right_w * (value / peak)))
         d.rounded_rectangle([right_x, bar_y, right_x + bw, bar_y + bar_h],

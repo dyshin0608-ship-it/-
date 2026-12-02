@@ -346,3 +346,58 @@ def test_titles_fit_and_never_say_x_to_x(dataset, lang):
 ])
 def test_plain_name_strips_the_bracketed_unit(name, expected):
     assert plain_name(name) == expected
+
+
+# ------------------------------------------------------------------- flags
+
+
+@pytest.mark.parametrize("iso2,expected", [
+    ("KR", "\U0001F1F0\U0001F1F7"), ("us", "\U0001F1FA\U0001F1F8"),
+    ("X", ""), ("", ""), ("JG", ""), ("123", ""),
+])
+def test_iso2_maps_to_the_flag_emoji(iso2, expected):
+    from barrace.flags import to_emoji
+    assert to_emoji(iso2) == expected
+
+
+@pytest.mark.parametrize("iso2", ["KR", "US", "JP", "BM", "MC", "LU"])
+def test_flags_render_in_colour_at_the_requested_height(iso2):
+    from barrace.flags import flag
+    img = flag(iso2, 34)
+    assert img is not None and img.height == 34 and img.mode == "RGBA"
+    colours = {px[:3] for px in img.convert("RGBA").getdata() if px[3] > 10}
+    assert len(colours) > 3, f"{iso2} looks like a blank box"
+
+
+def test_unknown_region_draws_nothing_rather_than_a_question_mark():
+    """The emoji font answers an unknown region with a white '?' flag, which
+    beside a country name reads as a bug."""
+    from barrace.flags import flag
+    assert flag("JG", 34) is None
+    assert flag("", 34) is None
+
+
+def test_flag_lookups_are_cached():
+    from barrace.flags import flag
+    assert flag("FR", 28) is flag("FR", 28)
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_every_country_on_a_board_has_a_flag_or_is_known_not_to(dataset):
+    from barrace.flags import flag
+    s = bd.load(bd.DATA / dataset)
+    seen = set()
+    for t in range(len(s.years)):
+        seen |= {c for c, _ in bd.ranking(s.at(t), 12)}
+    missing = sorted(c for c in seen
+                     if flag(s.iso2.get(c, ""), 24) is None)
+    assert missing in ([], ["CHI"]), f"{dataset}: no flag for {missing}"
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_every_indicator_has_a_plain_language_explainer(dataset):
+    """'Fertility rate' is jargon; the subtitle has to say what it measures."""
+    s = bd.load(bd.DATA / dataset)
+    text = bd.explain(s)
+    assert text and text != s.indicator_name, s.indicator
+    assert len(text) <= 70

@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw
 from visrace import theme
 from visrace.render import fit
 
+from . import flags
 from .data import Series, compact, ranking
 
 BAR_HUE = (0x33, 0x8C, 0xED)
@@ -95,7 +96,7 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
     # tall enough for the axis labels AND the source line: at 74px they
     # collided on the same row
     foot_h = round(118 * s)
-    label_w = round(330 * s)
+    label_w = round(430 * s)
     value_w = round(190 * s)
 
     chart_x = margin + label_w
@@ -170,13 +171,26 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         d.rounded_rectangle([chart_x, y, chart_x + bw, y + bar_h],
                             radius=radius, fill=colour)
 
+        # flag first: a viewer recognises the flag before they read the word,
+        # and it carries for someone who does not read the Latin alphabet
+        flag_h = max(10, round(bar_h * 0.74))
+        flag_img = flags.flag(series.iso2.get(code, ""), flag_h)
+        flag_w = (flag_img.width + round(14 * s)) if flag_img else 0
+
         name = series.names.get(code, code)
+        room = label_w - round(58 * s) - flag_w
         nf = name_f
-        while d.textlength(name, font=nf) > label_w - round(58 * s) and nf.size > 16:
+        while d.textlength(name, font=nf) > room and nf.size > 15:
             nf = theme.semibold(nf.size - 2)
         nw = d.textlength(name, font=nf)
         ty = y + (bar_h - nf.size) / 2 - round(3 * s)
-        d.text((chart_x - round(18 * s) - nw, ty), name, font=nf, fill=ink)
+        name_x = chart_x - round(18 * s) - nw
+        d.text((name_x, ty), name, font=nf, fill=ink)
+        if flag_img is not None:
+            opacity = 1.0 if p <= board.rows - 1 else max(
+                0.0, 1.0 - (p - (board.rows - 1)))
+            flags.paste(im, series.iso2.get(code, ""),
+                        name_x - flag_w, y + bar_h / 2, flag_h, opacity)
 
         place = str(places.get(code, int(round(p)) + 1))
         d.text((margin, ty + round(3 * s)), place, font=rank_f, fill=faint)

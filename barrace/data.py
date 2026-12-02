@@ -26,6 +26,8 @@ class Series:
     years: List[int]
     names: Dict[str, str]
     regions: Dict[str, str]
+    #: ISO 3166-1 alpha-2, used to pick the flag
+    iso2: Dict[str, str]
     values: Dict[str, List[float]]
 
     @property
@@ -53,6 +55,28 @@ class Series:
         return self.years[idx]
 
 
+#: One plain sentence per indicator, shown under the title. "GDP" and
+#: "fertility rate" are jargon to most of the audience, and a ranking nobody
+#: can read is a ranking nobody watches.
+EXPLAINERS = {
+    "SP.POP.TOTL": "How many people live in each country",
+    "NY.GDP.MKTP.CD": "Everything a country produces in a year, added up",
+    "NY.GDP.PCAP.CD": "That yearly output, divided by the number of people",
+    "SP.DYN.LE00.IN": "How many years a newborn can expect to live",
+    "SP.URB.TOTL": "How many people live in towns and cities",
+    "IT.NET.USER.ZS": "Share of people who use the internet",
+    "MS.MIL.XPND.CD": "What each country spends on its armed forces in a year",
+    "SP.DYN.TFRT.IN": "Children born per woman over a lifetime",
+    "SP.POP.65UP.TO.ZS": "Share of people aged 65 or older",
+    "EN.GHG.CO2.MT.CE.AR5": "Carbon dioxide released in a year",
+    "NE.EXP.GNFS.CD": "The value of everything a country sells abroad",
+}
+
+
+def explain(series: "Series") -> str:
+    return EXPLAINERS.get(series.indicator, series.indicator_name)
+
+
 def load(path: str | Path = DATA / "population.json") -> Series:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     return Series(
@@ -63,6 +87,7 @@ def load(path: str | Path = DATA / "population.json") -> Series:
         years=raw["years"],
         names={c: d["name"] for c, d in raw["countries"].items()},
         regions={c: d.get("region", "") for c, d in raw["countries"].items()},
+        iso2={c: (d.get("iso2") or "") for c, d in raw["countries"].items()},
         values={c: [float(v) for v in d["values"]] for c, d in raw["countries"].items()},
     )
 
