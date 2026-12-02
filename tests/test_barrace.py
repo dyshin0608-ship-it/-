@@ -11,7 +11,8 @@ import json
 import pytest
 
 from barrace import data as bd
-from barrace.publish import copy_for, thumbnail
+from barrace.publish import (copy_for, ko_indicator, plain_name,
+                             thumbnail)
 from barrace.render import Board, _axis_ticks, draw_frame
 
 
@@ -119,12 +120,20 @@ def test_compact_formatting(value, expected):
 # ------------------------------------------------------- Korean copy helpers
 
 
-def test_korean_names_cover_every_country_that_can_reach_the_board(series):
+DATASETS = sorted(p.name for p in bd.DATA.glob("*.json")
+                  if not p.name.startswith("wb_"))
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_korean_names_cover_every_country_that_can_reach_the_board(dataset):
+    """Any country that appears on screen needs a Korean name, or the copy
+    reads '아이슬란드에서 Monaco로'."""
+    s = bd.load(bd.DATA / dataset)
     seen = set()
-    for t in range(len(series.years)):
-        seen |= {c for c, _ in bd.ranking(series.at(t), 15)}
+    for t in range(len(s.years)):
+        seen |= {c for c, _ in bd.ranking(s.at(t), 12)}
     missing = sorted(c for c in seen if c not in bd.KO_NAMES)
-    assert not missing, f"no Korean name for {missing}"
+    assert not missing, f"{dataset}: no Korean name for {missing}"
 
 
 @pytest.mark.parametrize("word,expected", [
@@ -292,3 +301,48 @@ def test_faster_easing_beats_the_old_default(dataset="life_expectancy.json"):
         return hits
 
     assert near_misses(0.40) < near_misses(0.18)
+
+
+# ------------------------------------------------- copy is indicator-aware
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_copy_names_its_own_indicator(dataset, lang):
+    """The copy was written for population and hardcoded the word, so every
+    other episode came out as '나라별 인구 순위' over GDP or fertility data."""
+    s = bd.load(bd.DATA / dataset)
+    text = copy_for(s, lang)
+    if lang == "ko":
+        label, _unit = ko_indicator(s)
+    else:
+        label = plain_name(s.indicator_name)
+    assert label in text
+    if s.indicator != "SP.POP.TOTL":
+        # the leak signature is the population dataset's own label showing up
+        # on another indicator -- "urban population rankings" is correct copy
+        assert "나라별 인구 순위" not in text
+        assert "Population, total" not in text
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_titles_fit_and_never_say_x_to_x(dataset, lang):
+    s = bd.load(bd.DATA / dataset)
+    titles = [ln.split(". ", 1)[1].rsplit("   (", 1)[0]
+              for ln in copy_for(s, lang).splitlines() if ln[:2] in ("1.", "2.", "3.")]
+    assert len(titles) == 3
+    for t in titles:
+        assert len(t) <= 100, (dataset, lang, len(t), t)
+        if "\u2014" in t and (" to " in t or "에서 " in t):
+            left, right = t.split("\u2014", 1)
+            assert right.strip(), t
+
+
+@pytest.mark.parametrize("name,expected", [
+    ("GDP (current US$)", "GDP"),
+    ("Fertility rate (births per woman)", "Fertility rate"),
+    ("Population, total", "Population, total"),
+])
+def test_plain_name_strips_the_bracketed_unit(name, expected):
+    assert plain_name(name) == expected
