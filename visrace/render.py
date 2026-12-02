@@ -206,7 +206,8 @@ def _bar(d: ImageDraw.ImageDraw, x: float, w: float, baseline: int, h: float, co
 
 
 def draw_panel(d: ImageDraw.ImageDraw, box: Box, runner: Runner, layout: Layout,
-               n_max: int, total_panels: int, mode: str = "race") -> None:
+               n_max: int, total_panels: int, mode: str = "race",
+               display_label: str | None = None, show_complexity: bool = True) -> None:
     s = layout.scale
     done = runner.finished and mode == "race"
     radius = round(18 * s)
@@ -222,12 +223,14 @@ def draw_panel(d: ImageDraw.ImageDraw, box: Box, runner: Runner, layout: Layout,
     ops_f = theme.mono(round(31 * s))
 
     # ---- header: direct label (identity is never colour-alone) ----------
-    d.text((box.x + pad, box.y + round(16 * s)), runner.trace.label,
+    d.text((box.x + pad, box.y + round(16 * s)),
+           display_label if display_label is not None else runner.trace.label,
            font=label_f, fill=theme.TEXT_PRIMARY)
-    comp = runner.trace.complexity
-    cw = d.textlength(comp, font=meta_f)
-    d.text((box.right - pad - cw, box.y + round(26 * s)), comp,
-           font=meta_f, fill=theme.TEXT_FAINT)
+    if show_complexity:
+        comp = runner.trace.complexity
+        cw = d.textlength(comp, font=meta_f)
+        d.text((box.right - pad - cw, box.y + round(26 * s)), comp,
+               font=meta_f, fill=theme.TEXT_FAINT)
 
     # ---- bars -----------------------------------------------------------
     chart = Box(box.x + pad, box.y + header_h,
@@ -275,7 +278,7 @@ def draw_panel(d: ImageDraw.ImageDraw, box: Box, runner: Runner, layout: Layout,
 
 def draw_frame(layout: Layout, runners: Sequence[Runner], title: str, subtitle: str,
                footnote: str, n_max: int, progress: float,
-               mode: str = "race") -> Image.Image:
+               mode: str = "race", blind: bool = False) -> Image.Image:
     im = Image.new("RGB", layout.size, theme.SURFACE)
     d = ImageDraw.Draw(im)
     s = layout.scale
@@ -291,8 +294,12 @@ def draw_frame(layout: Layout, runners: Sequence[Runner], title: str, subtitle: 
     sub_y = t_bottom + round(16 * s)
     d.text((layout.title.x, sub_y), subtitle, font=sf, fill=theme.TEXT_SECONDARY)
 
-    for box, runner in zip(layout.panels, runners):
-        draw_panel(d, box, runner, layout, n_max, len(runners), mode)
+    for i, (box, runner) in enumerate(zip(layout.panels, runners)):
+        # blind mode withholds the identity until the closing card, so the
+        # viewer has to judge from the bars and the sound alone
+        label = chr(ord("A") + i) if blind else None
+        draw_panel(d, box, runner, layout, n_max, len(runners), mode,
+                   display_label=label, show_complexity=not blind)
 
     # ---- footer: recessive progress rail + note -------------------------
     f = layout.footer

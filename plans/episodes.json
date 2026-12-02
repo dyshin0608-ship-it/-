@@ -1,0 +1,655 @@
+{
+  "channel": "visrace",
+  "note": "Each episode must ask a DIFFERENT question. The inauthentic-content policy is judged across the channel, so a template with swapped inputs counts as one video, not thirty. tools/lint_plan.py enforces this mechanically.",
+  "upload_order": [
+    "a1",
+    "b1",
+    "a2",
+    "b2",
+    "c1",
+    "d1",
+    "a3",
+    "b3",
+    "c2",
+    "d2",
+    "e1",
+    "f1",
+    "a4",
+    "b4",
+    "c3",
+    "d3",
+    "e2",
+    "f2",
+    "a5",
+    "b5",
+    "c4",
+    "d4",
+    "e3",
+    "f3",
+    "a6",
+    "b6",
+    "c5",
+    "d5",
+    "e4",
+    "f4"
+  ],
+  "upload_order_note": "Catalogue order below is grouped by axis for reading. THIS is the publishing sequence: it never runs the same axis twice in a row, so the channel never looks like one template on repeat.",
+  "episodes": [
+    {
+      "id": "a1",
+      "axis": "head-to-head",
+      "format": "short",
+      "question": "Three sorts everyone calls slow. Which one is actually slowest?",
+      "title": "Bubble vs Insertion vs Selection - The Slow Three",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "insertion",
+          "selection"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 28,
+        "title": "THE SLOW THREE"
+      }
+    },
+    {
+      "id": "a2",
+      "axis": "head-to-head",
+      "format": "short",
+      "question": "All three are O(n log n). How far apart are they really?",
+      "title": "Quick vs Merge vs Heap - The Gap Inside O(n log n)",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "quick",
+          "merge",
+          "heap"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 28,
+        "title": "THE FAST THREE"
+      }
+    },
+    {
+      "id": "a3",
+      "axis": "head-to-head",
+      "format": "short",
+      "question": "Same number of operations. Who sorts more arrays?",
+      "title": "One Ops Budget: Bubble vs Heap vs Quick",
+      "render": {
+        "preset": "shorts",
+        "mode": "rounds",
+        "algos": [
+          "bubble",
+          "heap",
+          "quick"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 28
+      }
+    },
+    {
+      "id": "a4",
+      "axis": "head-to-head",
+      "format": "short",
+      "question": "Shell Sort is neither O(n^2) nor O(n log n). So where does it land?",
+      "title": "Where Does Shell Sort Actually Sit?",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "insertion",
+          "shell",
+          "quick"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 28,
+        "title": "WHERE DOES SHELL SIT?"
+      }
+    },
+    {
+      "id": "a5",
+      "axis": "head-to-head",
+      "format": "short",
+      "question": "Selection Sort makes the fewest swaps of all. Does that make it fast?",
+      "title": "Fewest Swaps Does Not Mean Fastest",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "selection",
+          "bubble",
+          "cocktail"
+        ],
+        "items": 56,
+        "shape": "shuffle",
+        "seconds": 28,
+        "title": "FEWEST SWAPS WINS?"
+      }
+    },
+    {
+      "id": "a6",
+      "axis": "head-to-head",
+      "format": "long",
+      "question": "Nine sorting algorithms, one shared operations budget. Who clears the most?",
+      "title": "All Nine Sorting Algorithms on One Ops Budget",
+      "render": {
+        "preset": "wide",
+        "mode": "rounds",
+        "algos": [
+          "bubble",
+          "cocktail",
+          "gnome",
+          "insertion",
+          "selection",
+          "shell",
+          "heap",
+          "merge",
+          "quick"
+        ],
+        "items": 72,
+        "shape": "shuffle",
+        "seconds": 70,
+        "title": "ALL NINE SORTS, ONE OPS BUDGET"
+      }
+    },
+    {
+      "id": "b1",
+      "axis": "input-shape",
+      "format": "short",
+      "question": "The array is almost sorted already. Does the winner change?",
+      "title": "Almost-Sorted Input Changes Everything",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "insertion",
+          "quick"
+        ],
+        "items": 48,
+        "shape": "nearly",
+        "seconds": 28,
+        "title": "ALMOST SORTED"
+      }
+    },
+    {
+      "id": "b2",
+      "axis": "input-shape",
+      "format": "short",
+      "question": "What does a perfectly reversed array cost each algorithm?",
+      "title": "The Price of a Perfectly Reversed Array",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "insertion",
+          "heap"
+        ],
+        "items": 48,
+        "shape": "reverse",
+        "seconds": 28,
+        "title": "PERFECTLY REVERSED"
+      }
+    },
+    {
+      "id": "b3",
+      "axis": "input-shape",
+      "format": "short",
+      "question": "Lots of duplicate values. Which of the fast three struggles?",
+      "title": "Duplicate Values Break One of the Fast Three",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "quick",
+          "merge",
+          "heap"
+        ],
+        "items": 48,
+        "shape": "fewunique",
+        "seconds": 28,
+        "title": "TOO MANY DUPLICATES"
+      }
+    },
+    {
+      "id": "b4",
+      "axis": "input-shape",
+      "format": "short",
+      "question": "Is there any input where Insertion Sort beats Quick Sort?",
+      "title": "The One Input Where Insertion Beats Quick",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "insertion",
+          "quick"
+        ],
+        "items": 64,
+        "shape": "nearly",
+        "seconds": 26,
+        "title": "INSERTION BEATS QUICK"
+      }
+    },
+    {
+      "id": "b5",
+      "axis": "input-shape",
+      "format": "short",
+      "question": "Reversing the input punishes most sorts. Why not Selection?",
+      "title": "Why Reversed Input Does Not Slow Selection Sort",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "selection",
+          "bubble",
+          "cocktail"
+        ],
+        "items": 48,
+        "shape": "reverse",
+        "seconds": 28,
+        "title": "SELECTION DOESN'T CARE"
+      }
+    },
+    {
+      "id": "b6",
+      "axis": "input-shape",
+      "format": "long",
+      "question": "What does reversing the array cost all nine algorithms at once?",
+      "title": "All Nine Sorts Against a Reversed Array",
+      "render": {
+        "preset": "wide",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "cocktail",
+          "gnome",
+          "insertion",
+          "selection",
+          "shell",
+          "heap",
+          "merge",
+          "quick"
+        ],
+        "items": 72,
+        "shape": "reverse",
+        "seconds": 70,
+        "title": "NINE SORTS, REVERSED INPUT"
+      }
+    },
+    {
+      "id": "c1",
+      "axis": "worst-case",
+      "format": "short",
+      "question": "Quick Sort has a worst case. What does it look like?",
+      "title": "Quick Sort's Worst Case, On Screen",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "quick",
+          "merge"
+        ],
+        "items": 64,
+        "shape": "nearly",
+        "seconds": 26,
+        "title": "QUICK SORT'S WORST CASE"
+      }
+    },
+    {
+      "id": "c2",
+      "axis": "worst-case",
+      "format": "short",
+      "question": "Bubble Sort's best case is O(n). How fast is that in practice?",
+      "title": "Bubble Sort's Best Case Is Faster Than You Think",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "insertion"
+        ],
+        "items": 48,
+        "shape": "nearly",
+        "seconds": 24,
+        "title": "BUBBLE'S BEST CASE"
+      }
+    },
+    {
+      "id": "c3",
+      "axis": "worst-case",
+      "format": "short",
+      "question": "At 32 items, does the complexity class even matter yet?",
+      "title": "At 32 Items, O(n^2) Is Not Losing",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "heap",
+          "quick"
+        ],
+        "items": 32,
+        "shape": "shuffle",
+        "seconds": 24,
+        "title": "ONLY 32 ITEMS"
+      }
+    },
+    {
+      "id": "c4",
+      "axis": "worst-case",
+      "format": "short",
+      "question": "Triple the array to 96 items. How much worse does Bubble get?",
+      "title": "96 Items: Where Bubble Sort Falls Off a Cliff",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "heap",
+          "quick"
+        ],
+        "items": 96,
+        "shape": "shuffle",
+        "seconds": 30,
+        "title": "NOW 96 ITEMS"
+      }
+    },
+    {
+      "id": "c5",
+      "axis": "worst-case",
+      "format": "long",
+      "question": "Nine algorithms against an array of mostly duplicate values.",
+      "title": "Nine Sorts vs an Array of Duplicates",
+      "render": {
+        "preset": "wide",
+        "mode": "rounds",
+        "algos": [
+          "bubble",
+          "cocktail",
+          "gnome",
+          "insertion",
+          "selection",
+          "shell",
+          "heap",
+          "merge",
+          "quick"
+        ],
+        "items": 72,
+        "shape": "fewunique",
+        "seconds": 70,
+        "title": "NINE SORTS, MOSTLY DUPLICATES"
+      }
+    },
+    {
+      "id": "d1",
+      "axis": "anatomy",
+      "format": "long",
+      "question": "Heap Sort builds a heap before it sorts anything. Watch that happen.",
+      "title": "Heap Sort: Watching the Heap Get Built",
+      "render": {
+        "preset": "square",
+        "mode": "race",
+        "algos": [
+          "heap"
+        ],
+        "items": 32,
+        "shape": "shuffle",
+        "seconds": 45,
+        "title": "HEAP SORT, STEP BY STEP"
+      }
+    },
+    {
+      "id": "d2",
+      "axis": "anatomy",
+      "format": "long",
+      "question": "Merge Sort doubles its merge width every pass. You can see each doubling.",
+      "title": "Merge Sort: Every Pass Doubles the Width",
+      "render": {
+        "preset": "square",
+        "mode": "race",
+        "algos": [
+          "merge"
+        ],
+        "items": 64,
+        "shape": "shuffle",
+        "seconds": 45,
+        "title": "MERGE SORT, PASS BY PASS"
+      }
+    },
+    {
+      "id": "d3",
+      "axis": "anatomy",
+      "format": "long",
+      "question": "Every Quick Sort pivot lands in its final position and never moves again.",
+      "title": "Quick Sort: Watching Each Pivot Lock In",
+      "render": {
+        "preset": "square",
+        "mode": "race",
+        "algos": [
+          "quick"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 40,
+        "title": "QUICK SORT, PIVOT BY PIVOT"
+      }
+    },
+    {
+      "id": "d4",
+      "axis": "anatomy",
+      "format": "long",
+      "question": "Shell Sort shrinks its gap until it becomes Insertion Sort. See the gaps.",
+      "title": "Shell Sort: The Gap Shrinking to One",
+      "render": {
+        "preset": "square",
+        "mode": "race",
+        "algos": [
+          "shell"
+        ],
+        "items": 72,
+        "shape": "shuffle",
+        "seconds": 45,
+        "title": "SHELL SORT, GAP BY GAP"
+      }
+    },
+    {
+      "id": "d5",
+      "axis": "anatomy",
+      "format": "short",
+      "question": "Gnome Sort walks backwards every time it finds a problem. Why?",
+      "title": "Gnome Sort Walks Backwards - Here's Why",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "gnome"
+        ],
+        "items": 24,
+        "shape": "shuffle",
+        "seconds": 30,
+        "title": "GNOME SORT WALKS BACK"
+      }
+    },
+    {
+      "id": "e1",
+      "axis": "counterintuitive",
+      "format": "short",
+      "question": "One does fewer comparisons and still loses. How?",
+      "title": "Fewer Comparisons, Still Slower",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "selection",
+          "insertion"
+        ],
+        "items": 64,
+        "shape": "shuffle",
+        "seconds": 26,
+        "title": "FEWER COMPARISONS, STILL LOSES"
+      }
+    },
+    {
+      "id": "e2",
+      "axis": "counterintuitive",
+      "format": "short",
+      "question": "Merge Sort never swaps two elements. Not once.",
+      "title": "Merge Sort Never Swaps Anything",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "merge",
+          "bubble"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 26,
+        "title": "ZERO SWAPS"
+      }
+    },
+    {
+      "id": "e3",
+      "axis": "counterintuitive",
+      "format": "short",
+      "question": "Cocktail Shaker sorts in both directions. Does that actually help?",
+      "title": "Does Sorting in Both Directions Help?",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "cocktail",
+          "bubble"
+        ],
+        "items": 56,
+        "shape": "shuffle",
+        "seconds": 26,
+        "title": "BOTH DIRECTIONS AT ONCE"
+      }
+    },
+    {
+      "id": "e4",
+      "axis": "counterintuitive",
+      "format": "short",
+      "question": "Gnome and Insertion are nearly the same algorithm. Watch the difference.",
+      "title": "Gnome vs Insertion - Nearly the Same Algorithm",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "gnome",
+          "insertion"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 26,
+        "title": "ALMOST THE SAME ALGORITHM"
+      }
+    },
+    {
+      "id": "f1",
+      "axis": "sound",
+      "format": "short",
+      "question": "Three sorts, no names. Can you tell which is which from the sound?",
+      "title": "Name the Sorting Algorithm From Its Sound",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "heap",
+          "quick"
+        ],
+        "items": 48,
+        "shape": "shuffle",
+        "seconds": 28,
+        "blind": true,
+        "title": "WHICH IS WHICH?"
+      }
+    },
+    {
+      "id": "f2",
+      "axis": "sound",
+      "format": "short",
+      "question": "Harder round: three algorithms that sound almost alike.",
+      "title": "The Hard Round - Merge, Heap or Shell?",
+      "render": {
+        "preset": "shorts",
+        "mode": "race",
+        "algos": [
+          "merge",
+          "heap",
+          "shell"
+        ],
+        "items": 56,
+        "shape": "shuffle",
+        "seconds": 28,
+        "blind": true,
+        "title": "HARDER: WHICH IS WHICH?"
+      }
+    },
+    {
+      "id": "f3",
+      "axis": "sound",
+      "format": "long",
+      "question": "Every algorithm has a sound fingerprint. Here are all nine.",
+      "title": "The Sound Fingerprint of All Nine Sorts",
+      "render": {
+        "preset": "wide",
+        "mode": "race",
+        "algos": [
+          "bubble",
+          "cocktail",
+          "gnome",
+          "insertion",
+          "selection",
+          "shell",
+          "heap",
+          "merge",
+          "quick"
+        ],
+        "items": 72,
+        "shape": "shuffle",
+        "seconds": 90,
+        "title": "NINE SOUND FINGERPRINTS"
+      }
+    },
+    {
+      "id": "f4",
+      "axis": "sound",
+      "format": "ambient",
+      "question": "One hour of sorting, for background or sleep.",
+      "title": "1 Hour of Sorting Algorithms - Ambient",
+      "render": {
+        "preset": "wide",
+        "mode": "rounds",
+        "algos": [
+          "bubble",
+          "cocktail",
+          "gnome",
+          "insertion",
+          "selection",
+          "shell",
+          "heap",
+          "merge",
+          "quick"
+        ],
+        "items": 96,
+        "shape": "shuffle",
+        "seconds": 3600,
+        "outro": 0,
+        "title": "ONE HOUR OF SORTING"
+      },
+      "note": "Long render. Budget roughly an hour of CPU; run it overnight, not in a batch with the others."
+    }
+  ]
+}

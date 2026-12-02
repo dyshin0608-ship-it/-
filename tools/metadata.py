@@ -26,6 +26,15 @@ SHAPE_WORDS = {
     "fewunique": "an array with very few unique values",
 }
 
+#: titles need a noun phrase, not a sentence fragment: "on An Almost-Sorted
+#: Array" reads as a bug, which is how it first shipped
+SHAPE_TITLES = {
+    "shuffle": "Shuffled Input",
+    "reverse": "Reversed Input",
+    "nearly": "Almost-Sorted Input",
+    "fewunique": "Duplicate-Heavy Input",
+}
+
 BASE_TAGS = [
     "sorting algorithms", "algorithm visualization", "computer science",
     "sorting visualized", "data structures", "programming", "coding",
@@ -46,10 +55,11 @@ def titles(keys, mode, items, shape):
             f"{short[-1]} vs {short[0]}: {items} Items, Equal Operations",
         ]
     if shape != "shuffle":
+        phrase = SHAPE_TITLES[shape]
         return [
-            f"{' vs '.join(short)} on {SHAPE_WORDS[shape].title()}",
+            f"{' vs '.join(short)} on {phrase}",
             f"What {SHAPE_WORDS[shape]} Does to {short[0]} Sort",
-            f"{len(keys)} Sorts Race on {SHAPE_WORDS[shape].title()}",
+            f"{len(keys)} Sorts Race on {phrase}",
         ]
     return [
         f"{' vs '.join(short)} — Which Sort Is Fastest?",
