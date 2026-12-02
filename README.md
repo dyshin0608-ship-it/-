@@ -58,8 +58,15 @@ python3 -m visrace.build --preset preview --out out/p.mp4
 Input shapes: `--shape shuffle|reverse|nearly|fewunique`. The subtitle names
 whichever one is on screen.
 
-`--hook` puts the episode's question full-frame over the opening freeze;
-`--outro` sets the length of the closing standings card (`0` disables it).
+### The opening card
+
+`--hook` puts the episode's question full-frame over the opening freeze, above
+two rule lines that say what a bar is and what "done" looks like. The question
+on its own only reads to someone who already knows what a sorting visualisation
+is; everyone else sees bars twitching and scrolls past, which is most of the
+audience. `--primer "line one|line two"` replaces the rule lines and
+`--no-primer` drops them. `--outro` sets the length of the closing standings
+card (`0` disables it).
 
 ## Render the plan
 
@@ -106,12 +113,26 @@ that never fails anything is theatre.
 
 ```bash
 python3 -m tools.metadata --algos bubble,heap,quick --mode rounds
+python3 -m tools.metadata --algos bubble,heap,quick --lang ko
 python3 -m tools.thumbnail --algos quick,merge --headline "QUICK SORT'S WORST CASE"
 ```
 
 Metadata prints title options, a description, tags inside the 500-character cap,
 and the pre-upload checklist. Thumbnails are 1280×720 and draw real partially
 sorted states from the same traces as the video, so the card is not a mock-up.
+
+### One video, two languages
+
+With no narration there is nothing to dub and nothing to re-cut, so a second
+language costs a title, a description and a tag list. That is the whole reason
+the format is worth its constraints. A batch writes `<id>.txt` (English) and
+`<id>.ko.txt` (Korean) next to each render; both go into the same video under
+Studio's Subtitles / Languages, against one channel rather than two — splitting
+the channel would split the watch hours that the Partner Program counts.
+
+The video itself stays in English. Algorithm names are read in English by
+Korean developers anyway, and the on-screen text is deliberately small: a title,
+a subtitle, the rule lines and the standings.
 
 ## Tests
 

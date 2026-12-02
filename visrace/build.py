@@ -70,6 +70,13 @@ def standings_rows(runners, rounds_mode: bool, blind: bool = False):
 #: render; the rest belongs to the run itself
 MAX_FURNITURE_SHARE = 0.6
 
+#: The opening rule lines. Kept short on purpose: the first draft ran ten
+#: pixels past the Shorts text column and wrapped a single orphan word.
+DEFAULT_PRIMER = (
+    "Each bar is a number · taller = larger",
+    "Goal: smallest → largest",
+)
+
 #: how each input shape is named on screen. The channel's whole claim is that
 #: the picture is the data, so the subtitle must not say "identical shuffle"
 #: over an almost-sorted array.
@@ -216,6 +223,10 @@ def build(args) -> str:
         "-shortest", args.out,
     ]
     hook_text = args.hook
+    # Taught before asked: without this the opening only reads to someone who
+    # already knows what a sorting visualisation is.
+    primer = () if args.no_primer else (
+        tuple(args.primer.split("|")) if args.primer else DEFAULT_PRIMER)
     fade_f = max(1, round(0.32 * fps))
     outro_f = min(round(args.outro * fps), hold_f) if args.outro > 0 else 0
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -244,14 +255,14 @@ def build(args) -> str:
             elapsed = min(1.0, max(0.0, (f - intro_f) / max(1, work_f)))
             im = draw_frame(layout, runners, title, subtitle, footnote, n_max,
                             elapsed, args.mode, args.blind)
-            if hook_text:
+            if hook_text or primer:
                 if f < intro_f:
                     a = 1.0
                 elif f < intro_f + fade_f:
                     a = 1.0 - (f - intro_f) / fade_f
                 else:
                     a = 0.0
-                im = hook_overlay(im, hook_text, a, layout.scale)
+                im = hook_overlay(im, hook_text, a, layout.scale, primer)
             if outro_f and f >= total_f - outro_f:
                 a = min(1.0, (f - (total_f - outro_f)) / max(1, fade_f))
                 im = standings_overlay(im,
@@ -297,6 +308,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--hold", type=float, default=2.8)
     p.add_argument("--hook", default="",
                    help="question shown full-frame over the opening freeze")
+    p.add_argument("--primer", default="",
+                   help="pipe-separated rule lines shown above the question; "
+                        "defaults to what a bar is and what done looks like")
+    p.add_argument("--no-primer", action="store_true",
+                   help="drop the rule lines and show the question alone")
     p.add_argument("--blind", action="store_true",
                    help="label panels A/B/C and reveal the names only on the "
                         "closing card")

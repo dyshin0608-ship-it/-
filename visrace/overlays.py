@@ -52,22 +52,58 @@ def _composite(im: Image.Image, layer: Image.Image) -> Image.Image:
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 
-def hook(im: Image.Image, text: str, alpha: float, scale: float) -> Image.Image:
-    """Big centred question over a scrim, used across the opening frames."""
-    if alpha <= 0.01 or not text:
+def hook(im: Image.Image, text: str, alpha: float, scale: float,
+         primer: Sequence[str] = ()) -> Image.Image:
+    """The opening card: states the rule, then asks the question.
+
+    The question alone only works for someone who already knows what a sorting
+    visualisation is. Everyone else sees bars twitching and scrolls past, which
+    is most of the audience. The primer lines above the question say what a bar
+    is and what "done" looks like, so the race means something from the first
+    second. The scrim is left slightly transparent so the bars the primer is
+    describing are visible behind it.
+    """
+    if alpha <= 0.01 or not (text or primer):
         return im
     alpha = max(0.0, min(1.0, alpha))
     w, h = im.size
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.rectangle([0, 0, w, h], fill=SCRIM + (int(234 * alpha),))
+    d.rectangle([0, 0, w, h], fill=SCRIM + (int(222 * alpha),))
 
     pad = round(72 * scale)
-    font, lines, line_h = _fit_block(d, text, theme.display, round(96 * scale),
-                                     w - pad * 2, h * 0.55, floor=40)
-    total = len(lines) * line_h
-    y = (h - total) // 2
     ink = int(255 * alpha)
+    avail = w - pad * 2
+
+    primer = [p for p in primer if p]
+    primer_h = 0
+    if primer:
+        p_font, p_lines, p_line_h = _fit_block(
+            d, "\n".join(primer), theme.semibold, round(46 * scale),
+            avail, h * 0.22, floor=24)
+        p_lines = []
+        for raw in primer:
+            p_lines.extend(wrap(d, raw, p_font, avail))
+        primer_h = len(p_lines) * p_line_h + round(46 * scale)
+
+    font, lines, line_h = _fit_block(d, text, theme.display, round(96 * scale),
+                                     avail, h * 0.5 - primer_h, floor=40)
+    total = len(lines) * line_h + primer_h
+    y = (h - total) // 2
+
+    if primer:
+        for ln in p_lines:
+            lw = d.textlength(ln, font=p_font)
+            d.text(((w - lw) / 2, y), ln, font=p_font,
+                   fill=theme.FINISHED + (ink,))
+            y += p_line_h
+        rule_w = round(90 * scale)
+        rule_y = y + round(20 * scale)
+        d.rounded_rectangle([(w - rule_w) // 2, rule_y,
+                             (w + rule_w) // 2, rule_y + round(5 * scale)],
+                            radius=3, fill=theme.TEXT_FAINT + (ink,))
+        y = rule_y + round(46 * scale)
+
     for ln in lines:
         lw = d.textlength(ln, font=font)
         d.text(((w - lw) / 2, y), ln, font=font,

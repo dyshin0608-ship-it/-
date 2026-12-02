@@ -57,10 +57,15 @@ def render_one(job: Dict) -> Dict:
         )
         vbuild.build(args)
 
-        meta = _meta_args(rd)
-        (outdir / f"{eid}.txt").write_text(
-            f"EPISODE {eid}  [{ep['axis']}]\nPLANNED TITLE: {ep['title']}\n"
-            f"HOOK ON SCREEN: {ep['question']}\n\n{meta}\n", encoding="utf-8")
+        # one video, one upload text per language: with no narration a second
+        # language costs only the copy around the video
+        for lang in metadata.LANGS:
+            suffix = "txt" if lang == "en" else f"{lang}.txt"
+            (outdir / f"{eid}.{suffix}").write_text(
+                f"EPISODE {eid}  [{ep['axis']}]\n"
+                f"PLANNED TITLE: {ep['title']}\n"
+                f"HOOK ON SCREEN: {ep['question']}\n\n"
+                f"{_meta_args(rd, lang)}\n", encoding="utf-8")
 
         thumb = thumbnail.build(
             rd.get("title") or ep["title"],
@@ -80,13 +85,13 @@ def render_one(job: Dict) -> Dict:
                 "trace": traceback.format_exc()}
 
 
-def _meta_args(rd: Dict):
+def _meta_args(rd: Dict, lang: str = "en"):
     ns = argparse.Namespace()
     ns.algos = ",".join(rd["algos"])
     ns.mode = rd.get("mode", "race")
     ns.items = rd.get("items", 48)
     ns.shape = rd.get("shape", "shuffle")
-    ns.seconds = rd.get("seconds", 28.0)
+    ns.lang = lang
     ns.json = False
     return metadata.build(ns)
 

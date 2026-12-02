@@ -65,3 +65,34 @@ def test_a_very_long_hook_still_renders():
             "any reasonable headline length to check the fitter bottoms out "
             "instead of raising or overflowing the frame")
     assert hook(BASE, text, 1.0, 1.0).size == BASE.size
+
+
+def test_default_primer_lines_fit_the_shorts_column_without_wrapping():
+    """The first draft overran the column by ten pixels and wrapped one
+    orphan word onto a line of its own."""
+    from visrace.build import DEFAULT_PRIMER
+    d = ImageDraw.Draw(BASE)
+    font = theme.semibold(46)
+    column = 1080 - 72 * 2
+    for line in DEFAULT_PRIMER:
+        assert d.textlength(line, font=font) <= column, line
+        assert len(wrap(d, line, font, column)) == 1
+
+
+def test_primer_renders_above_the_question():
+    from visrace.build import DEFAULT_PRIMER
+    without = hook(BASE, "Who sorts more arrays?", 1.0, 1.0)
+    with_primer = hook(BASE, "Who sorts more arrays?", 1.0, 1.0, DEFAULT_PRIMER)
+    assert without.tobytes() != with_primer.tobytes()
+    assert with_primer.size == BASE.size
+
+
+def test_primer_alone_still_renders():
+    out = hook(BASE, "", 1.0, 1.0, ("Each bar is a number",))
+    assert out.tobytes() != BASE.tobytes()
+
+
+def test_primer_entries_that_are_empty_are_dropped():
+    a = hook(BASE, "Q?", 1.0, 1.0, ("one", "", None))
+    b = hook(BASE, "Q?", 1.0, 1.0, ("one",))
+    assert a.tobytes() == b.tobytes()
