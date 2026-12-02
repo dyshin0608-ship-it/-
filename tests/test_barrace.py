@@ -219,3 +219,76 @@ def test_korean_copy_uses_korean_names_and_right_particles(series):
 def test_copy_states_the_figures_are_unaltered(series):
     assert "unaltered" in copy_for(series, "en")
     assert "그대로 사용" in copy_for(series, "ko")
+
+
+def test_places_come_from_the_real_ranking_not_the_animation(series):
+    """Mid-slide two bars round to the same slot. Taking the place from the
+    eased position printed duplicate numbers and left gaps in the column."""
+    from collections import Counter
+
+    import barrace.render as br
+
+    board = Board(rows=12)
+    vals = series.at(20)
+    order = [c for c, _ in bd.ranking(vals, len(series.codes))]
+    board.update(order, vals)          # one step only: nothing has converged
+
+    captured = []
+    original = br.ImageDraw.ImageDraw.text
+
+    def spy(self, xy, text, *a, **kw):
+        captured.append((xy, text))
+        return original(self, xy, text, *a, **kw)
+
+    br.ImageDraw.ImageDraw.text = spy
+    try:
+        draw_frame(series, board, vals, 1980, (960, 540), "T", "", "s", order)
+    finally:
+        br.ImageDraw.ImageDraw.text = original
+
+    drawn = {t for _, t in captured}
+    places = [t for t in drawn if t.isdigit() and 1 <= int(t) <= 12]
+    assert len(places) == len(set(places)), "a place was drawn twice"
+
+
+@pytest.mark.parametrize("dataset", ["gdp.json", "life_expectancy.json"])
+def test_bars_do_not_sit_on_top_of_each_other(dataset):
+    """Two bars within 0.15 of a row means the labels are unreadable. Passing
+    each other mid-swap is fine and expected; resting there is not.
+
+    Stepped at the real render rate: 0.3 years per second at 30fps is 0.01 of
+    a year per frame. Compressing the span into a few hundred frames instead
+    makes the easing lag by design and tests nothing.
+    """
+    s = bd.load(bd.DATA / dataset)
+    step = 0.3 / 30
+    start = (len(s.years) - 1) * 0.55        # mid-series, where churn is worst
+    board = Board(rows=12)
+    frames, collisions = 900, 0
+    for f in range(frames):
+        vals = s.at(start + f * step)
+        order = [c for c, _ in bd.ranking(vals, len(s.codes))]
+        board.update(order, vals)
+        ps = sorted(board.pos[c] for c in order[:12] if c in board.pos)
+        if any(b - a < 0.15 for a, b in zip(ps, ps[1:])):
+            collisions += 1
+    assert collisions / frames < 0.03, f"{collisions}/{frames} collided"
+
+
+def test_faster_easing_beats_the_old_default(dataset="life_expectancy.json"):
+    """Guards the smoothing choice itself, not just its current value."""
+    s = bd.load(bd.DATA / dataset)
+    step, start = 0.3 / 30, (len(s.years) - 1) * 0.55
+
+    def near_misses(smoothing):
+        board = Board(rows=12, smoothing=smoothing)
+        hits = 0
+        for f in range(600):
+            vals = s.at(start + f * step)
+            order = [c for c, _ in bd.ranking(vals, len(s.codes))]
+            board.update(order, vals)
+            ps = sorted(board.pos[c] for c in order[:12] if c in board.pos)
+            hits += any(b - a < 0.46 for a, b in zip(ps, ps[1:]))
+        return hits
+
+    assert near_misses(0.40) < near_misses(0.18)

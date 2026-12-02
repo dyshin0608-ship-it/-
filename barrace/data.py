@@ -21,6 +21,7 @@ DATA = ROOT / "data"
 class Series:
     indicator: str
     indicator_name: str
+    unit: str
     source: str
     years: List[int]
     names: Dict[str, str]
@@ -57,6 +58,7 @@ def load(path: str | Path = DATA / "population.json") -> Series:
     return Series(
         indicator=raw["indicator"],
         indicator_name=raw["indicator_name"],
+        unit=raw.get("unit", ""),
         source=raw["source"],
         years=raw["years"],
         names={c: d["name"] for c, d in raw["countries"].items()},
@@ -87,13 +89,22 @@ def overtakes(before: Sequence[str], after: Sequence[str]) -> List[Tuple[str, in
 
 
 def compact(value: float) -> str:
-    """1_450_935_791 -> '1.45B'. Axis labels have to fit beside the bar."""
+    """1_450_935_791 -> '1.45B'. Axis labels have to fit beside the bar.
+
+    Small magnitudes keep their decimals: these datasets also carry fertility
+    rates and percentages, where rounding 6.12 to "6" throws away the whole
+    difference between first place and tenth.
+    """
     v = float(value)
-    for limit, suffix in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+    for limit, suffix in ((1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "K")):
         if abs(v) >= limit:
             scaled = v / limit
             return f"{scaled:.2f}{suffix}" if scaled < 10 else f"{scaled:.1f}{suffix}"
-    return f"{v:.0f}"
+    if abs(v) >= 100:
+        return f"{v:.0f}"
+    if abs(v) >= 10:
+        return f"{v:.1f}"
+    return f"{v:.2f}"
 
 
 # --------------------------------------------------------------------------

@@ -100,7 +100,7 @@ def build(args) -> str:
                     board.mark(code)
             board.update(order, vals)
             im = draw_frame(series, board, vals, series.year_label(t), (w, h),
-                            title, args.highlight, subtitle)
+                            title, args.highlight, subtitle, order)
             if f < intro_f + fade_f and args.hook:
                 a = 1.0 if f < intro_f else 1.0 - (f - intro_f) / fade_f
                 im = hook_overlay(im, args.hook, a, w / 1920,

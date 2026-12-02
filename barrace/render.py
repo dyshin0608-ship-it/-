@@ -29,7 +29,10 @@ class Board:
     """Eased bar positions, so rank changes slide instead of snapping."""
 
     rows: int
-    smoothing: float = 0.18
+    #: 0.18 let bars lag far enough behind a swap that two of them sat on the
+    #: same row for whole seconds on tightly-clustered indicators; 0.40 keeps
+    #: the slide while reducing collisions to near zero
+    smoothing: float = 0.40
     pos: Dict[str, float] = field(default_factory=dict)
     flash: Dict[str, float] = field(default_factory=dict)
     axis_max: float = 0.0
@@ -80,7 +83,8 @@ def _axis_ticks(peak: float, count: int = 4) -> List[float]:
 
 def draw_frame(series: Series, board: Board, values: Dict[str, float],
                year: int, size=(1920, 1080), title: str = "",
-               highlight: str = "", subtitle: str = "") -> Image.Image:
+               highlight: str = "", subtitle: str = "",
+               order: Sequence[str] | None = None) -> Image.Image:
     w, h = size
     s = w / 1920
     im = Image.new("RGB", (w, h), theme.SURFACE)
@@ -130,6 +134,13 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
     val_f = theme.mono(round(31 * s))
     rank_f = theme.mono_regular(round(26 * s))
 
+    # The place must come from the real ranking, not from the eased position:
+    # mid-slide two bars round to the same slot, which printed a duplicate
+    # place and left a gap where the other one should have been.
+    places = ({c: i + 1 for i, c in enumerate(order)} if order
+              else {c: i + 1 for i, c in enumerate(
+                  sorted(values, key=lambda c: (-values[c], c)))})
+
     for code in board.drawable():
         p = board.pos[code]
         y = chart_y + p * row_h + (row_h - bar_h) / 2
@@ -167,7 +178,7 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         ty = y + (bar_h - nf.size) / 2 - round(3 * s)
         d.text((chart_x - round(18 * s) - nw, ty), name, font=nf, fill=ink)
 
-        place = f"{int(round(p)) + 1}"
+        place = str(places.get(code, int(round(p)) + 1))
         d.text((margin, ty + round(3 * s)), place, font=rank_f, fill=faint)
 
         vtxt = compact(value)
@@ -175,7 +186,10 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
 
     # ---- footer -------------------------------------------------------
     ff = theme.mono_regular(round(23 * s))
+    # the unit is not decoration: "6.13" means nothing without "births per woman"
+    unit = f"  ·  {series.unit}" if series.unit else ""
     d.text((margin, h - round(40 * s)),
-           f"{series.indicator_name}  ·  {series.source}  ·  {series.indicator}",
+           f"{series.indicator_name}{unit}  ·  {series.source}"
+           f"  ·  {series.indicator}",
            font=ff, fill=theme.TEXT_FAINT)
     return im
