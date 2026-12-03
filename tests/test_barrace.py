@@ -623,3 +623,62 @@ def test_the_flash_never_blows_a_bar_out_to_white():
     lifted = mix(base, (0xFF, 0xFF, 0xFF), min(0.55, 1.0 ** 0.7))
     assert lifted != (0xFF, 0xFF, 0xFF)
     assert lifted != base
+
+
+# ------------------------------------------------- who the event happened to
+
+
+def test_every_event_says_who_it_happened_to():
+    """A marker over twelve shuffling bars that does not name a country
+    leaves the viewer hunting for the connection."""
+    from barrace import events as ev
+    for e in ev.load():
+        assert isinstance(e.countries, tuple)
+        assert e.worldwide == (not e.countries)
+
+
+def test_country_specific_events_name_real_countries():
+    from barrace import events as ev
+    known = set()
+    for dataset in DATASETS:
+        known |= set(bd.load(bd.DATA / dataset).names)
+    for e in ev.load():
+        for code in e.countries:
+            assert len(code) == 3 and code.isupper(), e
+            assert code in known, (e.year, code)
+
+
+@pytest.mark.parametrize("year,expect", [
+    (1989, ("DEU",)), (2011, ("JPN",)), (2001, ("CHN",)),
+    (2008, ()), (2020, ()),
+])
+def test_known_events_point_at_the_right_place(year, expect):
+    from barrace import events as ev
+    hit = next(e for e in ev.load() if e.year == year)
+    assert hit.countries == expect
+
+
+def test_a_country_absent_from_a_dataset_is_not_named():
+    """Indonesia is not in the GDP series, and the card printed the raw code
+    'IDN' because there was no name to look up."""
+    s = bd.load(bd.DATA / "gdp.json")
+    from barrace import events as ev
+    crisis = next(e for e in ev.load("gdp.json") if e.year == 1997)
+    shown = tuple(c for c in crisis.countries if c in s.names)
+    assert "IDN" not in shown and "KOR" in shown
+    for code in shown:
+        assert s.names[code] and s.iso2.get(code)
+
+
+def test_marked_bars_are_ringed_only_while_a_marker_is_up():
+    from barrace.render import Board, draw_frame
+    s = bd.load(bd.DATA / "gdp.json")
+    board = Board(rows=12)
+    vals = s.at(37)
+    order = [c for c, _ in bd.ranking(vals, len(s.codes))]
+    for _ in range(30):
+        board.update(order, vals)
+    plain = draw_frame(s, board, vals, 1997, (960, 540), "T", "", "s", order)
+    ringed = draw_frame(s, board, vals, 1997, (960, 540), "T", "", "s", order,
+                        ("1997", "Asian financial crisis", 1.0), ("KOR",))
+    assert plain.tobytes() != ringed.tobytes()

@@ -119,11 +119,17 @@ def build(args) -> str:
             if marks:
                 hit = ev.active(marks, series.years[0] + t, args.event_hold)
             shot = None
+            marker_countries = ()
             if marks:
                 hit = ev.active(marks, series.years[0] + t, args.event_hold)
                 if hit:
                     event, alpha = hit
                     marker = (str(event.year), event.label, alpha)
+                    # only name countries this dataset actually charts:
+                    # pointing at one that is not on screen connects nothing,
+                    # and without a name for it the card printed a raw code
+                    marker_countries = tuple(
+                        c for c in event.countries if c in series.names)
                     pic = pics.get(event.year)
                     if pic:
                         shot = (pic["path"], pic["credit"])
@@ -133,8 +139,8 @@ def build(args) -> str:
             else:
                 pulse *= 0.82
             im = draw_frame(series, board, vals, shown_year, (w, h),
-                            title, args.highlight, subtitle, order, marker, shot,
-                            pulse)
+                            title, args.highlight, subtitle, order, marker,
+                            marker_countries, shot, pulse)
             if f < intro_f + fade_f and args.hook:
                 a = 1.0 if f < intro_f else 1.0 - (f - intro_f) / fade_f
                 im = hook_overlay(im, args.hook, a, w / 1920,

@@ -30,6 +30,12 @@ class Event:
     year: int
     label: str
     scope: Sequence[str]
+    #: ISO3 codes this happened to; empty means worldwide
+    countries: Sequence[str] = ()
+
+    @property
+    def worldwide(self) -> bool:
+        return not self.countries
 
 
 def credit_line(entry: dict) -> str:
@@ -91,7 +97,8 @@ def load(dataset: str = "", path: Path = PLAN) -> List[Event]:
     for e in raw["events"]:
         scope = e.get("scope") or []
         if not key or not scope or key in scope:
-            out.append(Event(int(e["year"]), e["label"], tuple(scope)))
+            out.append(Event(int(e["year"]), e["label"], tuple(scope),
+                             tuple(e.get("countries") or ())))
     return sorted(out, key=lambda e: e.year)
 
 

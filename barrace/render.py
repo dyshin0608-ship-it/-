@@ -132,6 +132,7 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                highlight: str = "", subtitle: str = "",
                order: Sequence[str] | None = None,
                event: Optional[Tuple[str, str, float]] = None,
+               event_countries: Sequence[str] = (),
                photo: Optional[Tuple[str, str]] = None,
                year_pulse: float = 0.0) -> Image.Image:
     w, h = size
@@ -206,6 +207,10 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
     # The place must come from the real ranking, not from the eased position:
     # mid-slide two bars round to the same slot, which printed a duplicate
     # place and left a gap where the other one should have been.
+    # Bars shuffle constantly; a marker that does not say who it happened
+    # to leaves the viewer scanning twelve moving rows for the connection.
+    marked_codes = set(event_countries) if event is not None else set()
+
     places = ({c: i + 1 for i, c in enumerate(order)} if order
               else {c: i + 1 for i, c in enumerate(
                   sorted(values, key=lambda c: (-values[c], c)))})
@@ -242,6 +247,12 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         ph = bar_h * pop
         py = y - (ph - bar_h) / 2
         radius = min(round(6 * s), int(ph // 2))
+        if code in marked_codes:
+            ring = max(2, round(4 * s))
+            d.rounded_rectangle([chart_x - ring, py - ring,
+                                 chart_x + bw + ring, py + ph + ring],
+                                radius=radius + ring, outline=theme.COMPARING,
+                                width=max(2, round(4 * s)))
         if places.get(code) == 1 or flash > 0.03:
             halo = max(2, round(5 * s * (1.0 + flash * 2)))
             # the glow takes the country's own colour, not the flashed one,
@@ -297,8 +308,19 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                 pic_w = int(max(tw + pad_in * 2,
                                 min(round(w * 0.30), round(460 * s))))
                 pic = _event_photo(photo[0], pic_w - pad_in * 2)
-            cw = round(max(tw + pad_in * 2, (pic.width + pad_in * 2) if pic else 0))
-            ch = round(ef.size + lf.size + pad_in * 2.1
+            who_w = 0.0
+            if event_countries:
+                nf2 = theme.semibold(_sz(24, 12, 34))
+                for code in list(event_countries)[:3]:
+                    who_w += _sz(30, 14, 44) * 1.45 + round(8 * s)
+                    who_w += d.textlength(
+                        series.names.get(code, code).split(",")[0],
+                        font=nf2) + round(18 * s)
+            else:
+                who_w = d.textlength("WORLDWIDE", font=theme.mono(_sz(24, 12, 34)))
+            cw = round(max(tw + pad_in * 2, who_w + pad_in * 2,
+                           (pic.width + pad_in * 2) if pic else 0))
+            ch = round(ef.size + lf.size + _sz(30, 14, 44) + pad_in * 2.4
                        + ((pic.height + pad_in * 0.7 + cf.size * 1.4) if pic else 0))
             cx = chart_x + chart_w - cw
             cy = chart_y + chart_h - ch - round(12 * s)
@@ -309,6 +331,7 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                                  fill=(0x24, 0x24, 0x24, a),
                                  outline=theme.FINISHED + (int(210 * alpha),),
                                  width=max(1, round(2 * s)))
+            who_h = _sz(30, 14, 44)
             ty0 = pad_in * 0.6
             if pic is not None:
                 shot = pic.convert("RGBA")
@@ -322,6 +345,22 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                     fill=theme.FINISHED + (int(255 * alpha),))
             cd.text((pad_in, ty0 + ef.size * 1.35), label, font=lf,
                     fill=theme.TEXT_PRIMARY + (int(255 * alpha),))
+            wy = ty0 + ef.size * 1.35 + lf.size * 1.45
+            if event_countries:
+                wx = pad_in
+                for code in list(event_countries)[:3]:
+                    fw2 = flags.paste(card, series.iso2.get(code, ""), wx,
+                                      wy + who_h / 2, who_h, alpha)
+                    wx += (fw2 + round(8 * s)) if fw2 else 0
+                    nm = series.names.get(code, code).split(",")[0]
+                    nf2 = theme.semibold(_sz(24, 12, 34))
+                    cd.text((wx, wy + (who_h - nf2.size) / 2), nm, font=nf2,
+                            fill=theme.COMPARING + (int(255 * alpha),))
+                    wx += d.textlength(nm, font=nf2) + round(18 * s)
+            else:
+                wf = theme.mono(_sz(24, 12, 34))
+                cd.text((pad_in, wy + (who_h - wf.size) / 2), "WORLDWIDE",
+                        font=wf, fill=theme.COMPARING + (int(255 * alpha),))
             im.paste(Image.alpha_composite(
                 im.crop((cx, cy, cx + cw, cy + ch)).convert("RGBA"), card
             ).convert("RGB"), (cx, cy))

@@ -1,19 +1,161 @@
 {
-  "note": "Well-established historical events, used as on-screen markers when the race passes their year. Labels state what happened and when; they do not claim to explain any particular country's line. Scope limits a marker to indicators where it is relevant.",
+  "note": "Well-established historical events, used as on-screen markers when the race passes their year. Labels state what happened and when; they do not claim to explain any particular country's line. Scope limits a marker to indicators where it is relevant. `countries` names who it happened to; an empty list means worldwide, and the card says so rather than leaving the viewer to guess which of the moving bars it meant.",
   "events": [
-    {"year": 1973, "label": "Oil crisis", "scope": ["gdp", "gdp_per_capita", "co2", "military"]},
-    {"year": 1979, "label": "Second oil shock", "scope": ["gdp", "co2"]},
-    {"year": 1989, "label": "Berlin Wall falls", "scope": ["gdp", "military", "population"]},
-    {"year": 1991, "label": "Soviet Union dissolved", "scope": ["gdp", "military", "population", "urban_population"]},
-    {"year": 1997, "label": "Asian financial crisis", "scope": ["gdp", "gdp_per_capita", "exports"]},
-    {"year": 2001, "label": "China joins the WTO", "scope": ["gdp", "exports", "co2"]},
-    {"year": 2004, "label": "Facebook launches", "scope": ["internet_users"]},
-    {"year": 2007, "label": "First iPhone", "scope": ["internet_users"]},
-    {"year": 2008, "label": "Global financial crisis", "scope": ["gdp", "gdp_per_capita", "exports", "military"]},
-    {"year": 2010, "label": "Smartphones go mainstream", "scope": ["internet_users"]},
-    {"year": 2011, "label": "Fukushima disaster", "scope": ["co2", "gdp"]},
-    {"year": 2015, "label": "Paris climate agreement", "scope": ["co2"]},
-    {"year": 2020, "label": "COVID-19 pandemic", "scope": ["gdp", "gdp_per_capita", "life_expectancy", "co2", "exports", "internet_users", "population"]},
-    {"year": 2022, "label": "War in Ukraine", "scope": ["military", "gdp", "exports"]}
+    {
+      "year": 1973,
+      "label": "Oil crisis",
+      "scope": [
+        "gdp",
+        "gdp_per_capita",
+        "co2",
+        "military"
+      ],
+      "countries": []
+    },
+    {
+      "year": 1979,
+      "label": "Second oil shock",
+      "scope": [
+        "gdp",
+        "co2"
+      ],
+      "countries": []
+    },
+    {
+      "year": 1989,
+      "label": "Berlin Wall falls",
+      "scope": [
+        "gdp",
+        "military",
+        "population"
+      ],
+      "countries": [
+        "DEU"
+      ]
+    },
+    {
+      "year": 1991,
+      "label": "Soviet Union dissolved",
+      "scope": [
+        "gdp",
+        "military",
+        "population",
+        "urban_population"
+      ],
+      "countries": [
+        "RUS"
+      ]
+    },
+    {
+      "year": 1997,
+      "label": "Asian financial crisis",
+      "scope": [
+        "gdp",
+        "gdp_per_capita",
+        "exports"
+      ],
+      "countries": [
+        "KOR",
+        "THA",
+        "IDN"
+      ]
+    },
+    {
+      "year": 2001,
+      "label": "China joins the WTO",
+      "scope": [
+        "gdp",
+        "exports",
+        "co2"
+      ],
+      "countries": [
+        "CHN"
+      ]
+    },
+    {
+      "year": 2004,
+      "label": "Facebook launches",
+      "scope": [
+        "internet_users"
+      ],
+      "countries": [
+        "USA"
+      ]
+    },
+    {
+      "year": 2007,
+      "label": "First iPhone",
+      "scope": [
+        "internet_users"
+      ],
+      "countries": [
+        "USA"
+      ]
+    },
+    {
+      "year": 2008,
+      "label": "Global financial crisis",
+      "scope": [
+        "gdp",
+        "gdp_per_capita",
+        "exports",
+        "military"
+      ],
+      "countries": []
+    },
+    {
+      "year": 2010,
+      "label": "Smartphones go mainstream",
+      "scope": [
+        "internet_users"
+      ],
+      "countries": []
+    },
+    {
+      "year": 2011,
+      "label": "Fukushima disaster",
+      "scope": [
+        "co2",
+        "gdp"
+      ],
+      "countries": [
+        "JPN"
+      ]
+    },
+    {
+      "year": 2015,
+      "label": "Paris climate agreement",
+      "scope": [
+        "co2"
+      ],
+      "countries": []
+    },
+    {
+      "year": 2020,
+      "label": "COVID-19 pandemic",
+      "scope": [
+        "gdp",
+        "gdp_per_capita",
+        "life_expectancy",
+        "co2",
+        "exports",
+        "internet_users",
+        "population"
+      ],
+      "countries": []
+    },
+    {
+      "year": 2022,
+      "label": "War in Ukraine",
+      "scope": [
+        "military",
+        "gdp",
+        "exports"
+      ],
+      "countries": [
+        "UKR",
+        "RUS"
+      ]
+    }
   ]
 }
