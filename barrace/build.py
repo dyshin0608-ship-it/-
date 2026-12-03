@@ -21,6 +21,7 @@ from visrace.audio import Mixer, value_to_hz
 from visrace.overlays import hook as hook_overlay
 
 from .data import explain, load, overtakes, ranking
+from . import events as ev
 from .music import bed
 from .render import Board, draw_frame
 
@@ -59,6 +60,8 @@ def build(args) -> str:
 
     # ---------------- pass 1: audio ------------------------------------
     mixer = Mixer(total_f / fps + 1.0)
+    audio_marks = [] if args.no_events else ev.load(args.data or "population.json")
+    fired = set()
     prev_order, prev_year = None, None
     for f in range(total_f):
         at = f / fps
@@ -75,6 +78,10 @@ def build(args) -> str:
         year = series.year_label(t)
         if year != prev_year and intro_f <= f < intro_f + race_f:
             mixer.add(at, value_to_hz(0.08), "cmp", gain=0.5)
+        hit = ev.active(audio_marks, series.years[0] + t, args.event_hold)
+        if hit and hit[0].year not in fired:
+            fired.add(hit[0].year)
+            mixer.add_chime(at, degrees=(0, 5, 12), gain=0.5)
         prev_order, prev_year = order, year
     if args.music > 0:
         # under the bed the data events still read, but near-silence over a
@@ -94,6 +101,7 @@ def build(args) -> str:
            "-c:a", "aac", "-b:a", "192k", "-shortest", args.out]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     board = Board(rows=args.rows)
+    marks = [] if args.no_events else ev.load(args.data or "population.json")
     prev_order = None
     try:
         for f in range(total_f):
@@ -105,8 +113,14 @@ def build(args) -> str:
                                               order[:args.rows]):
                     board.mark(code)
             board.update(order, vals)
+            marker = None
+            if marks:
+                hit = ev.active(marks, series.years[0] + t, args.event_hold)
+                if hit:
+                    event, alpha = hit
+                    marker = (str(event.year), event.label, alpha)
             im = draw_frame(series, board, vals, series.year_label(t), (w, h),
-                            title, args.highlight, subtitle, order)
+                            title, args.highlight, subtitle, order, marker)
             if f < intro_f + fade_f and args.hook:
                 a = 1.0 if f < intro_f else 1.0 - (f - intro_f) / fade_f
                 im = hook_overlay(im, args.hook, a, w / 1920,
@@ -143,6 +157,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--subtitle", default="")
     p.add_argument("--hook", default="")
     p.add_argument("--primer", default="")
+    p.add_argument("--no-events", action="store_true",
+                   help="hide the historical markers")
+    p.add_argument("--event-hold", type=float, default=2.6,
+                   help="how many data-years a marker stays on screen")
     p.add_argument("--music", type=float, default=0.5,
                    help="gain of the generated music bed; 0 turns it off")
     p.add_argument("--crf", type=int, default=18)

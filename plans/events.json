@@ -1,0 +1,19 @@
+{
+  "note": "Well-established historical events, used as on-screen markers when the race passes their year. Labels state what happened and when; they do not claim to explain any particular country's line. Scope limits a marker to indicators where it is relevant.",
+  "events": [
+    {"year": 1973, "label": "Oil crisis", "scope": ["gdp", "gdp_per_capita", "co2", "military"]},
+    {"year": 1979, "label": "Second oil shock", "scope": ["gdp", "co2"]},
+    {"year": 1989, "label": "Berlin Wall falls", "scope": ["gdp", "military", "population"]},
+    {"year": 1991, "label": "Soviet Union dissolved", "scope": ["gdp", "military", "population", "urban_population"]},
+    {"year": 1997, "label": "Asian financial crisis", "scope": ["gdp", "gdp_per_capita", "exports"]},
+    {"year": 2001, "label": "China joins the WTO", "scope": ["gdp", "exports", "co2"]},
+    {"year": 2004, "label": "Facebook launches", "scope": ["internet_users"]},
+    {"year": 2007, "label": "First iPhone", "scope": ["internet_users"]},
+    {"year": 2008, "label": "Global financial crisis", "scope": ["gdp", "gdp_per_capita", "exports", "military"]},
+    {"year": 2010, "label": "Smartphones go mainstream", "scope": ["internet_users"]},
+    {"year": 2011, "label": "Fukushima disaster", "scope": ["co2", "gdp"]},
+    {"year": 2015, "label": "Paris climate agreement", "scope": ["co2"]},
+    {"year": 2020, "label": "COVID-19 pandemic", "scope": ["gdp", "gdp_per_capita", "life_expectancy", "co2", "exports", "internet_users", "population"]},
+    {"year": 2022, "label": "War in Ukraine", "scope": ["military", "gdp", "exports"]}
+  ]
+}

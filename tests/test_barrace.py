@@ -401,3 +401,61 @@ def test_every_indicator_has_a_plain_language_explainer(dataset):
     text = bd.explain(s)
     assert text and text != s.indicator_name, s.indicator
     assert len(text) <= 70
+
+
+# ------------------------------------------------------------------ events
+
+
+def test_event_plan_is_well_formed():
+    from barrace import events as ev
+    all_events = ev.load()
+    assert len(all_events) >= 10
+    years = [e.year for e in all_events]
+    assert years == sorted(years)
+    for e in all_events:
+        assert 1960 <= e.year <= 2026, e
+        assert e.label and len(e.label) <= 40, e
+
+
+@pytest.mark.parametrize("dataset,expect", [
+    ("internet_users.json", "First iPhone"),
+    ("gdp.json", "Global financial crisis"),
+    ("co2.json", "Paris climate agreement"),
+])
+def test_events_are_scoped_to_relevant_indicators(dataset, expect):
+    from barrace import events as ev
+    labels = {e.label for e in ev.load(dataset)}
+    assert expect in labels
+    if dataset == "internet_users.json":
+        assert "Oil crisis" not in labels
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_every_event_year_falls_inside_its_datasets_range(dataset):
+    """A marker for a year the race never reaches would never appear."""
+    from barrace import events as ev
+    s = bd.load(bd.DATA / dataset)
+    for e in ev.load(dataset):
+        assert s.years[0] <= e.year <= s.years[-1], (dataset, e)
+
+
+def test_marker_fades_in_holds_then_fades_out():
+    from barrace import events as ev
+    marks = ev.load("gdp.json")
+    assert ev.active(marks, 2007.5, 2.0) is None
+    assert ev.active(marks, 2008.02, 2.0)[1] < 0.5
+    assert ev.active(marks, 2009.0, 2.0)[1] == 1.0
+    assert ev.active(marks, 2010.5, 2.0) is None
+
+
+def test_the_nearest_event_wins_when_two_overlap():
+    from barrace.events import Event, active
+    marks = [Event(2000, "older", ()), Event(2001, "newer", ())]
+    event, _ = active(marks, 2001.2, 3.0)
+    assert event.label == "newer"
+
+
+def test_markers_can_be_turned_off_per_dataset():
+    from barrace import events as ev
+    assert ev.load("fertility.json") == [] or all(
+        "fertility" in e.scope or not e.scope for e in ev.load("fertility.json"))

@@ -11,7 +11,7 @@ keeps the accent colour wherever it sits, which is what lets a viewer track it.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageDraw
 
@@ -85,7 +85,8 @@ def _axis_ticks(peak: float, count: int = 4) -> List[float]:
 def draw_frame(series: Series, board: Board, values: Dict[str, float],
                year: int, size=(1920, 1080), title: str = "",
                highlight: str = "", subtitle: str = "",
-               order: Sequence[str] | None = None) -> Image.Image:
+               order: Sequence[str] | None = None,
+               event: Optional[Tuple[str, str, float]] = None) -> Image.Image:
     w, h = size
     s = w / 1920
     im = Image.new("RGB", (w, h), theme.SURFACE)
@@ -213,6 +214,36 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
 
         vtxt = compact(value)
         d.text((chart_x + bw + round(16 * s), ty), vtxt, font=val_f, fill=faint)
+
+    # ---- historical marker --------------------------------------------
+    # Sits low and right, where the short bars leave space, so it never
+    # covers the leaders the viewer is actually following.
+    if event is not None:
+        year_txt, label, alpha = event
+        if alpha > 0.02:
+            ef = theme.mono(_sz(26, 13, 40))
+            lf = theme.semibold(_sz(31, 15, 46))
+            pad_in = round(22 * s)
+            tw = max(d.textlength(year_txt, font=ef),
+                     d.textlength(label, font=lf))
+            cw = round(tw + pad_in * 2)
+            ch = round(ef.size + lf.size + pad_in * 2.1)
+            cx = chart_x + chart_w - cw
+            cy = chart_y + chart_h - ch - round(12 * s)
+            card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+            cd = ImageDraw.Draw(card)
+            a = int(236 * alpha)
+            cd.rounded_rectangle([0, 0, cw - 1, ch - 1], radius=round(14 * s),
+                                 fill=(0x24, 0x24, 0x24, a),
+                                 outline=theme.FINISHED + (int(210 * alpha),),
+                                 width=max(1, round(2 * s)))
+            cd.text((pad_in, pad_in * 0.6), year_txt, font=ef,
+                    fill=theme.FINISHED + (int(255 * alpha),))
+            cd.text((pad_in, pad_in * 0.6 + ef.size * 1.35), label, font=lf,
+                    fill=theme.TEXT_PRIMARY + (int(255 * alpha),))
+            im.paste(Image.alpha_composite(
+                im.crop((cx, cy, cx + cw, cy + ch)).convert("RGBA"), card
+            ).convert("RGB"), (cx, cy))
 
     # ---- footer -------------------------------------------------------
     ff = theme.mono_regular(round(23 * s))
