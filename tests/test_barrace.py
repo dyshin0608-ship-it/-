@@ -488,9 +488,23 @@ def test_every_offered_photo_is_free_licensed_and_on_disk():
     from barrace import events as ev
     for year, meta in ev.photos().items():
         assert Path(meta["path"]).exists(), year
-        licence = meta["licence"].lower()
-        assert ("public domain" in licence or "cc0" in licence
-                or licence.startswith("pd")), (year, meta["licence"])
+        licence = meta["licence"].lower().replace("\u2013", "-")
+        allowed = ("public domain" in licence or "cc0" in licence
+                   or licence.startswith("pd") or licence.startswith("cc by"))
+        assert allowed, (year, meta["licence"])
+        # the three that would reach past the image itself
+        for refused in ("-sa", "share", "-nc", "-nd", "fair use"):
+            assert refused not in licence, (year, meta["licence"])
+
+
+def test_cc_by_images_carry_their_author_on_screen():
+    """The licence is only satisfied if the name is actually in the frame."""
+    from barrace import events as ev
+    for year, meta in ev.photos().items():
+        if "cc by" in meta["licence"].lower():
+            assert meta["artist"], year
+            author = meta["credit"].split("  \u00b7  ")[0]
+            assert author and author != meta["licence"], year
 
 
 def test_every_offered_photo_names_its_source():

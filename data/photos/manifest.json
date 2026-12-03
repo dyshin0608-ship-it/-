@@ -25,29 +25,25 @@
   },
   "2004": {
     "year": 2004,
-    "title": "File:Facebook Headquarters 1 Hacker Way Menlo Park.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Facebook_Headquarters_1_Hacker_Way_Menlo_Park.jpg/960px-Facebook_Headquarters_1_Hacker_Way_Menlo_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Facebook_Headquarters_1_Hacker_Way_Menlo_Park.jpg",
+    "title": "File:Facebook-IU.png",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Facebook-IU.png/960px-Facebook-IU.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Facebook-IU.png",
     "licence": "CC0",
-    "artist": "LPS.1",
+    "artist": "DeanMalova",
     "credit": "Own work",
-    "query": "Facebook headquarters",
-    "file": "2004.jpg",
-    "use": false,
-    "review": "the present-day campus, not 2004, and visually empty"
+    "query": "search:social network 2004",
+    "file": "2004.jpg"
   },
   "2007": {
     "year": 2007,
-    "title": "File:Mobile phone PHS Japan 1997-2003.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Mobile_phone_PHS_Japan_1997-2003.jpg/960px-Mobile_phone_PHS_Japan_1997-2003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Mobile_phone_PHS_Japan_1997-2003.jpg",
-    "licence": "Public domain",
-    "artist": "Marus",
-    "credit": "Marus",
-    "query": "mobile phone 2007",
-    "file": "2007.jpg",
-    "use": false,
-    "review": "Japanese handsets from 1997-2003, the wrong era and device"
+    "title": "File:Macworld (13497245844).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Macworld_%2813497245844%29.jpg/960px-Macworld_%2813497245844%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Macworld_(13497245844).jpg",
+    "licence": "CC BY 2.0",
+    "artist": "Sonny Abesamis from Oakland, United States",
+    "credit": "Macworld",
+    "query": "category",
+    "file": "2007.jpg"
   },
   "2008": {
     "year": 2008,
@@ -64,16 +60,14 @@
   },
   "2010": {
     "year": 2010,
-    "title": "File:Alshabaab Mobile Phone Internet Ban (11946742875).jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Alshabaab_Mobile_Phone_Internet_Ban_%2811946742875%29.jpg/960px-Alshabaab_Mobile_Phone_Internet_Ban_%2811946742875%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Alshabaab_Mobile_Phone_Internet_Ban_(11946742875).jpg",
-    "licence": "CC0",
-    "artist": "AMISOM Public Information",
-    "credit": "Flickr",
-    "query": "mobile internet user",
-    "file": "2010.jpg",
-    "use": false,
-    "review": "an unrelated office photo from a phone-ban story"
+    "title": "File:12th MLR Hosts a Key Leader Engagement for JGSDF (9422244).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/12th_MLR_Hosts_a_Key_Leader_Engagement_for_JGSDF_%289422244%29.jpg/960px-12th_MLR_Hosts_a_Key_Leader_Engagement_for_JGSDF_%289422244%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:12th_MLR_Hosts_a_Key_Leader_Engagement_for_JGSDF_(9422244).jpg",
+    "licence": "Public domain",
+    "artist": "U.S. Marines 3MD by Lance Cpl. Robert Blanks",
+    "credit": "This image was released by the United States Marine Corps with the ID 251120-M-AU137-1443 (next).\nThis tag does not indi",
+    "query": "category",
+    "file": "2010.jpg"
   },
   "2011": {
     "year": 2011,
@@ -122,5 +116,38 @@
     "credit": "This image includes elements  from this file:",
     "query": "search:Dissolution of the Soviet Union",
     "file": "1991.jpg"
+  },
+  "2001": {
+    "year": 2001,
+    "title": "File:China USA trade.png",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/China_USA_trade.png/960px-China_USA_trade.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:China_USA_trade.png",
+    "licence": "CC0",
+    "artist": "Wikideas1",
+    "credit": "Own work https://www.census.gov/foreign-trade/balance/c5700.html",
+    "query": "category",
+    "file": "2001.jpg"
+  },
+  "2015": {
+    "year": 2015,
+    "title": "File:5K3A0879 (23417335706).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/5K3A0879_%2823417335706%29.jpg/960px-5K3A0879_%2823417335706%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:5K3A0879_(23417335706).jpg",
+    "licence": "CC BY 2.0",
+    "artist": "UNclimatechange",
+    "credit": "5K3A0879",
+    "query": "category",
+    "file": "2015.jpg"
+  },
+  "2022": {
+    "year": 2022,
+    "title": "File:Chosen Company insignia.png",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Chosen_Company_insignia.png/960px-Chosen_Company_insignia.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Chosen_Company_insignia.png",
+    "licence": "CC BY 4.0",
+    "artist": "Salfanto",
+    "credit": "Own work",
+    "query": "category",
+    "file": "2022.jpg"
   }
 }
