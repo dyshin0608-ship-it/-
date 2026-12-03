@@ -39,7 +39,7 @@ def render_one(job: dict) -> dict:
             preset=job.get("preset", "wide"),
             data=data_path,
             rows=ep.get("rows", 12),
-            years_per_second=ep.get("yps", 0.3),
+            years_per_second=ep.get("yps", 0.3) * job.get("speed", 1.0),
             title=ep.get("title", ""),
             hook=ep.get("hook", ""),
             primer=PRIMER,
@@ -69,6 +69,9 @@ def main(argv=None):
     p.add_argument("--ids", default="")
     p.add_argument("--outdir", default="out/races")
     p.add_argument("--preset", default="wide")
+    p.add_argument("--speed", type=float, default=1.0,
+                   help="multiplier on each episode's years-per-second; 3.3 "
+                        "turns the 3.5-minute cuts into roughly a minute")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args(argv)
@@ -90,7 +93,7 @@ def main(argv=None):
         return 0
 
     jobs = [{"episode": e, "outdir": str(Path(a.outdir) / e["id"]),
-             "preset": a.preset} for e in eps]
+             "preset": a.preset, "speed": a.speed} for e in eps]
     started = time.time()
     print(f"\nrendering {len(jobs)} episode(s) with {a.workers} worker(s)...\n",
           flush=True)
