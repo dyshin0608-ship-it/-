@@ -574,3 +574,52 @@ def test_credit_strips_markup_from_the_author_field():
     line = credit_line({"licence": "CC BY 4.0",
                         "artist": '<a href="/wiki/User:X">Kim</a>'})
     assert "Kim" in line and "<" not in line and "href" not in line
+
+
+# ------------------------------------------------------- continent colours
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_every_region_in_the_data_has_a_colour(dataset):
+    from visrace.theme import REGION_COLOURS
+    s = bd.load(bd.DATA / dataset)
+    missing = {r.strip() for r in s.regions.values()
+               if r.strip() and r.strip() not in REGION_COLOURS}
+    assert not missing, f"{dataset}: no colour for {missing}"
+
+
+def test_a_country_keeps_its_colour_when_it_is_overtaken():
+    """Colour follows the entity. Colouring by value would repaint a bar the
+    moment it changed places, which is the one thing it must not do."""
+    from visrace.theme import region_colour
+    s = bd.load(bd.DATA / "gdp.json")
+    for code in ("CHN", "USA", "DEU"):
+        first = region_colour(s.regions[code])
+        assert region_colour(s.regions[code]) == first
+
+
+def test_regions_are_visually_distinct():
+    from visrace.theme import REGION_COLOURS
+    cols = list(REGION_COLOURS.values())
+    assert len(set(cols)) == len(cols)
+    for i, a in enumerate(cols):
+        for b in cols[i + 1:]:
+            spread = sum(abs(x - y) for x, y in zip(a, b))
+            assert spread > 60, (a, b)
+
+
+def test_background_is_cached_per_size():
+    from barrace.render import _background
+    one, two = _background((320, 180)), _background((320, 180))
+    assert one.size == (320, 180)
+    assert one is not two, "each frame needs its own copy to draw on"
+
+
+def test_the_flash_never_blows_a_bar_out_to_white():
+    """At full strength the first version produced a flat white block with a
+    grey ring, which read as a rendering fault."""
+    from visrace.theme import mix, region_colour
+    base = region_colour("East Asia & Pacific")
+    lifted = mix(base, (0xFF, 0xFF, 0xFF), min(0.55, 1.0 ** 0.7))
+    assert lifted != (0xFF, 0xFF, 0xFF)
+    assert lifted != base

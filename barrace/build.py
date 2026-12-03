@@ -101,6 +101,7 @@ def build(args) -> str:
            "-c:a", "aac", "-b:a", "192k", "-shortest", args.out]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     board = Board(rows=args.rows)
+    pulse, last_year = 0.0, None
     marks = [] if args.no_events else ev.load(args.data or "population.json")
     pics = {} if (args.no_events or args.no_photos) else ev.photos()
     prev_order = None
@@ -126,8 +127,14 @@ def build(args) -> str:
                     pic = pics.get(event.year)
                     if pic:
                         shot = (pic["path"], pic["credit"])
-            im = draw_frame(series, board, vals, series.year_label(t), (w, h),
-                            title, args.highlight, subtitle, order, marker, shot)
+            shown_year = series.year_label(t)
+            if shown_year != last_year:
+                pulse, last_year = 1.0, shown_year
+            else:
+                pulse *= 0.82
+            im = draw_frame(series, board, vals, shown_year, (w, h),
+                            title, args.highlight, subtitle, order, marker, shot,
+                            pulse)
             if f < intro_f + fade_f and args.hook:
                 a = 1.0 if f < intro_f else 1.0 - (f - intro_f) / fade_f
                 im = hook_overlay(im, args.hook, a, w / 1920,

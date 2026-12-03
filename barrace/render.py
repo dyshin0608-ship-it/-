@@ -24,6 +24,29 @@ from .data import Series, compact, ranking
 BAR_HUE = (0x33, 0x8C, 0xED)
 GRID = (0x2B, 0x2B, 0x2B)
 
+_bg_cache: Dict[Tuple[int, int], Image.Image] = {}
+
+
+def _background(size: Tuple[int, int]) -> Image.Image:
+    """Flat charcoal read as a spreadsheet. A radial lift behind the bars and
+    a vignette give the frame some depth without competing with the data."""
+    if size not in _bg_cache:
+        w, h = size
+        small = Image.new("RGB", (max(2, w // 24), max(2, h // 24)))
+        px = small.load()
+        cx, cy = small.width * 0.34, small.height * 0.42
+        far = (cx ** 2 + cy ** 2) ** 0.5 or 1.0
+        for y in range(small.height):
+            for x in range(small.width):
+                dist = (((x - cx) ** 2 + (y - cy) ** 2) ** 0.5) / far
+                lift = max(0.0, 1.0 - dist) ** 1.5
+                px[x, y] = (int(0x19 + 18 * lift),
+                            int(0x19 + 20 * lift),
+                            int(0x19 + 26 * lift))
+        _bg_cache[size] = small.resize(size, Image.BICUBIC)
+    return _bg_cache[size].copy()
+
+
 #: decoded event photos, keyed by (path, width): one race shows the same
 #: picture for a couple of hundred frames
 _photo_cache: Dict[Tuple[str, int], Optional[Image.Image]] = {}
@@ -109,10 +132,11 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                highlight: str = "", subtitle: str = "",
                order: Sequence[str] | None = None,
                event: Optional[Tuple[str, str, float]] = None,
-               photo: Optional[Tuple[str, str]] = None) -> Image.Image:
+               photo: Optional[Tuple[str, str]] = None,
+               year_pulse: float = 0.0) -> Image.Image:
     w, h = size
     s = w / 1920
-    im = Image.new("RGB", (w, h), theme.SURFACE)
+    im = _background((w, h))
     d = ImageDraw.Draw(im)
 
     margin = round(64 * s)
@@ -161,10 +185,13 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         d.text((margin, round(46 * s) + round(78 * s)), subtitle,
                font=sf, fill=theme.TEXT_SECONDARY)
 
-    yf = theme.mono(round(118 * s))
+    ysize = round(118 * s * (1.0 + 0.06 * year_pulse))
+    yf = theme.mono(ysize)
     ytxt = str(year)
     yw = d.textlength(ytxt, font=yf)
-    d.text((w - margin - yw, round(42 * s)), ytxt, font=yf, fill=theme.TEXT_PRIMARY)
+    d.text((w - margin - yw, round(42 * s) - (ysize - round(118 * s)) // 2),
+           ytxt, font=yf,
+           fill=theme.mix(theme.TEXT_PRIMARY, theme.FINISHED, year_pulse * 0.8))
 
     # ---- recessive value grid ---------------------------------------
     gf = theme.mono_regular(round(22 * s))
@@ -192,12 +219,14 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         frac = 0.0 if board.axis_max <= 0 else max(0.0, value / board.axis_max)
         bw = max(2.0, chart_w * frac)
 
-        colour = BAR_HUE
+        base = theme.region_colour(series.regions.get(code, ""))
         if code == highlight:
-            colour = theme.FINISHED
+            base = theme.FINISHED
         flash = board.flash.get(code, 0.0)
-        if flash > 0.03:
-            colour = theme.mix(colour, theme.COMPARING, flash ** 0.5)
+        # Lift towards white, but never past it: at full strength the first
+        # version blew the bar out to a flat white block with a grey halo,
+        # which read as a rendering fault rather than an overtake.
+        colour = theme.mix(base, (0xFF, 0xFF, 0xFF), min(0.55, flash ** 0.7))
 
         # fade rows that are sliding out of the board
         if p > board.rows - 1:
@@ -208,8 +237,21 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         else:
             ink, faint = theme.TEXT_PRIMARY, theme.TEXT_SECONDARY
 
-        radius = min(round(6 * s), int(bar_h // 2))
-        d.rounded_rectangle([chart_x, y, chart_x + bw, y + bar_h],
+        # the bar swells briefly as it passes someone
+        pop = 1.0 + 0.11 * flash
+        ph = bar_h * pop
+        py = y - (ph - bar_h) / 2
+        radius = min(round(6 * s), int(ph // 2))
+        if places.get(code) == 1 or flash > 0.03:
+            halo = max(2, round(5 * s * (1.0 + flash * 2)))
+            # the glow takes the country's own colour, not the flashed one,
+            # or an overtaking bar gets a grey ring round it
+            d.rounded_rectangle([chart_x - halo, py - halo,
+                                 chart_x + bw + halo, py + ph + halo],
+                                radius=radius + halo,
+                                fill=theme.mix(theme.SURFACE, base,
+                                               0.22 + 0.35 * flash))
+        d.rounded_rectangle([chart_x, py, chart_x + bw, py + ph],
                             radius=radius, fill=colour)
 
         # flag first: a viewer recognises the flag before they read the word,

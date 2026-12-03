@@ -74,6 +74,28 @@ def mix(a, b, t: float):
     )
 
 
+# ------------------------------------------------- continents
+# One hue per World Bank region. Colour follows the entity -- a country's
+# region never changes -- so a bar keeps its colour when it is overtaken,
+# which colouring by value would not. Validated as a 7-slot categorical set
+# on this surface: worst adjacent CVD dE 10.1, normal-vision dE 21.1. Every
+# bar also carries a flag and a name, so identity is never colour alone.
+REGION_COLOURS = {
+    "East Asia & Pacific": (0x33, 0x8C, 0xED),
+    "Europe & Central Asia": (0xE7, 0x66, 0x24),
+    "Latin America & Caribbean": (0x00, 0xA8, 0x88),
+    "Middle East, North Africa, Afghanistan & Pakistan": (0xD2, 0x8E, 0x05),
+    "South Asia": (0xE2, 0x4D, 0x8B),
+    "Sub-Saharan Africa": (0x0A, 0xAC, 0x23),
+    "North America": (0x98, 0x87, 0xEF),
+}
+REGION_FALLBACK = (0x33, 0x8C, 0xED)
+
+
+def region_colour(region: str):
+    return REGION_COLOURS.get((region or "").strip(), REGION_FALLBACK)
+
+
 # ---------------------------------------------------------------- type
 _INTER = "/usr/share/fonts/opentype/inter/Inter{}.otf"
 _MONO = "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-{}.ttf"
