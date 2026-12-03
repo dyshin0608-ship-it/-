@@ -1,0 +1,30 @@
+[
+ {
+  "batch": "01",
+  "from": "H01",
+  "to": "A01",
+  "file": "narration/batches_ep8/charon/b01.mp3",
+  "done": true
+ },
+ {
+  "batch": "02",
+  "from": "A02",
+  "to": "C01",
+  "file": "narration/batches_ep8/charon/b02.mp3",
+  "done": true
+ },
+ {
+  "batch": "03",
+  "from": "C02",
+  "to": "E03",
+  "file": "narration/batches_ep8/charon/b03.mp3",
+  "done": false
+ },
+ {
+  "batch": "04",
+  "from": "E04",
+  "to": "G03",
+  "file": "narration/batches_ep8/charon/b04.mp3",
+  "done": false
+ }
+]

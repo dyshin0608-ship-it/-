@@ -26,7 +26,6 @@ import numpy as np
 SR = 44100
 SCRIPT = Path("narration/ep2_script.tsv")
 AUDIO = Path("audio_ep2")
-SKIP = Path("narration/ep2_skip.txt")
 OUT = Path("final_ep2")
 
 
@@ -84,7 +83,8 @@ def main():
     ap.add_argument("--script", type=Path, default=SCRIPT)
     ap.add_argument("--audio", type=Path, default=AUDIO)
     ap.add_argument("--out", type=Path, default=OUT)
-    ap.add_argument("--skip", type=Path, default=SKIP)
+    ap.add_argument("--skip", type=Path, default=None,
+                    help="제외할 ID 목록 파일. 지정하지 않으면 아무것도 빼지 않는다")
     ap.add_argument("--gap", type=float, default=0.45, help="같은 구간 줄 사이 간격(초)")
     ap.add_argument("--section-gap", type=float, default=1.0, help="구간 전환 간격(초)")
     a = ap.parse_args()
@@ -93,7 +93,9 @@ def main():
              a.script.read_text(encoding="utf-8").splitlines() if l.strip()]
     text_of = dict(pairs)
     skip = set()
-    if a.skip.is_file():
+    if a.skip is not None:
+        if not a.skip.is_file():
+            raise SystemExit(f"--skip 파일이 없습니다: {a.skip}")
         skip = {l.strip() for l in a.skip.read_text(encoding="utf-8").splitlines()
                 if l.strip() and not l.lstrip().startswith("#")}
         unknown = skip - set(text_of)
