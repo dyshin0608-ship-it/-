@@ -109,7 +109,8 @@ def build(args) -> str:
         for f in range(total_f):
             t = t_at(f)
             vals = series.at(t)
-            order = [c for c, _ in ranking(vals, len(series.codes))]
+            order = board.stabilise(
+                [c for c, _ in ranking(vals, len(series.codes))], vals)
             if prev_order is not None:
                 for code, _place in overtakes(prev_order[:args.rows],
                                               order[:args.rows]):

@@ -1,54 +1,96 @@
 {
   "note": "Ten ranking races from World Bank Open Data. Each episode is a different indicator, so no two are the same video with different inputs.",
   "episodes": [
-    {"id": "r01", "data": "population.json", "rows": 12, "yps": 0.30,
-     "title": "WORLD POPULATION 1960–2024",
-     "hook": "India passes China. Watch when it happens.",
-     "headline": "WHO HAS THE MOST PEOPLE?"},
-
-    {"id": "r02", "data": "gdp.json", "rows": 12, "yps": 0.30,
-     "title": "LARGEST ECONOMIES 1960–2024",
-     "hook": "The US has led since 1960. Watch China close in.",
-     "headline": "THE WORLD'S BIGGEST ECONOMY"},
-
-    {"id": "r03", "data": "gdp_per_capita.json", "rows": 12, "yps": 0.30,
-     "title": "RICHEST COUNTRIES PER PERSON 1960–2024",
-     "hook": "The richest country per person is not the one you expect.",
-     "headline": "RICHEST PER PERSON"},
-
-    {"id": "r04", "data": "life_expectancy.json", "rows": 12, "yps": 0.30,
-     "title": "LIFE EXPECTANCY 1960–2023",
-     "hook": "In 1960 nobody lived past 75 on average. Watch that change.",
-     "headline": "WHO LIVES THE LONGEST?"},
-
-    {"id": "r05", "data": "urban_population.json", "rows": 12, "yps": 0.30,
-     "title": "URBAN POPULATION 1960–2024",
-     "hook": "Where do the world's city dwellers actually live?",
-     "headline": "THE WORLD MOVES TO CITIES"},
-
-    {"id": "r06", "data": "internet_users.json", "rows": 12, "yps": 0.17,
-     "title": "INTERNET USERS 1990–2024",
-     "hook": "In 1990 almost nobody was online. Watch what happens.",
-     "headline": "THE WHOLE WORLD GETS ONLINE"},
-
-    {"id": "r07", "data": "military.json", "rows": 12, "yps": 0.30,
-     "title": "MILITARY SPENDING 1960–2024",
-     "hook": "One country spends more than the next ten combined.",
-     "headline": "WHO SPENDS MOST ON WAR?"},
-
-    {"id": "r08", "data": "fertility.json", "rows": 12, "yps": 0.30,
-     "title": "BIRTHS PER WOMAN 1960–2023",
-     "hook": "In 1960 the average woman had five children. Watch it fall.",
-     "headline": "HOW MANY CHILDREN?"},
-
-    {"id": "r09", "data": "aging.json", "rows": 12, "yps": 0.30,
-     "title": "THE OLDEST COUNTRIES 1960–2024",
-     "hook": "Which country is growing old the fastest?",
-     "headline": "THE WORLD GROWS OLD"},
-
-    {"id": "r10", "data": "co2.json", "rows": 12, "yps": 0.26,
-     "title": "CO2 EMISSIONS 1970–2023",
-     "hook": "The biggest emitter changed. Watch the year it happened.",
-     "headline": "WHO EMITS THE MOST?"}
+    {
+      "id": "r01",
+      "data": "population.json",
+      "rows": 12,
+      "yps": 0.3,
+      "title": "WORLD POPULATION 1960–2024",
+      "hook": "India passes China. Watch when it happens.",
+      "headline": "WHO HAS THE MOST PEOPLE?"
+    },
+    {
+      "id": "r02",
+      "data": "gdp.json",
+      "rows": 12,
+      "yps": 0.3,
+      "title": "LARGEST ECONOMIES 1960–2024",
+      "hook": "The US has led since 1960. Watch China close in.",
+      "headline": "THE WORLD'S BIGGEST ECONOMY"
+    },
+    {
+      "id": "r03",
+      "data": "gdp_per_capita.json",
+      "rows": 12,
+      "yps": 0.3,
+      "title": "RICHEST COUNTRIES PER PERSON 1960–2024",
+      "hook": "The richest country per person is not the one you expect.",
+      "headline": "RICHEST PER PERSON"
+    },
+    {
+      "id": "r04",
+      "data": "life_expectancy.json",
+      "rows": 8,
+      "yps": 0.3,
+      "title": "LIFE EXPECTANCY 1960–2023",
+      "hook": "In 1960 nobody lived past 75 on average. Watch that change.",
+      "headline": "WHO LIVES THE LONGEST?",
+      "note": "Top twelve sit inside three years of each other, so twelve bars cross constantly; eight gives them room."
+    },
+    {
+      "id": "r05",
+      "data": "urban_population.json",
+      "rows": 12,
+      "yps": 0.3,
+      "title": "URBAN POPULATION 1960–2024",
+      "hook": "Where do the world's city dwellers actually live?",
+      "headline": "THE WORLD MOVES TO CITIES"
+    },
+    {
+      "id": "r06",
+      "data": "internet_users.json",
+      "rows": 12,
+      "yps": 0.17,
+      "title": "INTERNET USERS 1990–2024",
+      "hook": "In 1990 almost nobody was online. Watch what happens.",
+      "headline": "THE WHOLE WORLD GETS ONLINE"
+    },
+    {
+      "id": "r07",
+      "data": "military.json",
+      "rows": 12,
+      "yps": 0.3,
+      "title": "MILITARY SPENDING 1960–2024",
+      "hook": "One country spends more than the next ten combined.",
+      "headline": "WHO SPENDS MOST ON WAR?"
+    },
+    {
+      "id": "r08",
+      "data": "fertility.json",
+      "rows": 12,
+      "yps": 0.3,
+      "title": "BIRTHS PER WOMAN 1960–2023",
+      "hook": "In 1960 the average woman had five children. Watch it fall.",
+      "headline": "HOW MANY CHILDREN?"
+    },
+    {
+      "id": "r09",
+      "data": "aging.json",
+      "rows": 12,
+      "yps": 0.3,
+      "title": "THE OLDEST COUNTRIES 1960–2024",
+      "hook": "Which country is growing old the fastest?",
+      "headline": "THE WORLD GROWS OLD"
+    },
+    {
+      "id": "r10",
+      "data": "co2.json",
+      "rows": 12,
+      "yps": 0.26,
+      "title": "CO2 EMISSIONS 1970–2023",
+      "hook": "The biggest emitter changed. Watch the year it happened.",
+      "headline": "WHO EMITS THE MOST?"
+    }
   ]
 }

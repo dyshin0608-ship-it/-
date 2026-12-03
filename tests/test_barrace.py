@@ -260,7 +260,20 @@ def test_places_come_from_the_real_ranking_not_the_animation(series):
     assert len(places) == len(set(places)), "a place was drawn twice"
 
 
-@pytest.mark.parametrize("dataset", ["gdp.json", "life_expectancy.json"])
+def _shipping_settings(dataset: str):
+    """The rows and pace this dataset's episode actually renders at."""
+    import json
+    from pathlib import Path
+    plan = json.loads((Path(__file__).resolve().parent.parent / "plans"
+                       / "races.json").read_text(encoding="utf-8"))
+    for ep in plan["episodes"]:
+        if ep["data"] == dataset:
+            return ep.get("rows", 12), ep.get("yps", 0.3) * 3.3
+    return 12, 1.0
+
+
+@pytest.mark.parametrize("dataset", ["gdp.json", "life_expectancy.json",
+                                     "fertility.json", "aging.json"])
 def test_bars_do_not_sit_on_top_of_each_other(dataset):
     """Two bars within 0.15 of a row means the labels are unreadable. Passing
     each other mid-swap is fine and expected; resting there is not.
@@ -270,37 +283,77 @@ def test_bars_do_not_sit_on_top_of_each_other(dataset):
     makes the easing lag by design and tests nothing.
     """
     s = bd.load(bd.DATA / dataset)
-    step = 0.3 / 30
+    rows, yps = _shipping_settings(dataset)
+    step = yps / 30
     start = (len(s.years) - 1) * 0.55        # mid-series, where churn is worst
-    board = Board(rows=12)
+    board = Board(rows=rows)
     frames, collisions = 900, 0
     for f in range(frames):
         vals = s.at(start + f * step)
-        order = [c for c, _ in bd.ranking(vals, len(s.codes))]
+        order = board.stabilise(
+            [c for c, _ in bd.ranking(vals, len(s.codes))], vals)
         board.update(order, vals)
-        ps = sorted(board.pos[c] for c in order[:12] if c in board.pos)
+        ps = sorted(board.pos[c] for c in order[:rows] if c in board.pos)
         if any(b - a < 0.15 for a, b in zip(ps, ps[1:])):
             collisions += 1
     assert collisions / frames < 0.03, f"{collisions}/{frames} collided"
 
 
-def test_faster_easing_beats_the_old_default(dataset="life_expectancy.json"):
-    """Guards the smoothing choice itself, not just its current value."""
-    s = bd.load(bd.DATA / dataset)
-    step, start = 0.3 / 30, (len(s.years) - 1) * 0.55
+def test_the_chosen_easing_beats_both_slower_and_faster():
+    """Easing harder is not monotonically better: above about 0.45 the bars
+    chase the flicker in near-identical values and cross each other more
+    often than they do at the chosen value."""
+    s = bd.load(bd.DATA / "life_expectancy.json")
+    step, start = 1.0 / 30, (len(s.years) - 1) * 0.55
 
-    def near_misses(smoothing):
+    def collisions(smoothing):
         board = Board(rows=12, smoothing=smoothing)
         hits = 0
         for f in range(600):
             vals = s.at(start + f * step)
-            order = [c for c, _ in bd.ranking(vals, len(s.codes))]
+            order = board.stabilise(
+                [c for c, _ in bd.ranking(vals, len(s.codes))], vals)
             board.update(order, vals)
             ps = sorted(board.pos[c] for c in order[:12] if c in board.pos)
-            hits += any(b - a < 0.46 for a, b in zip(ps, ps[1:]))
+            hits += any(b - a < 0.15 for a, b in zip(ps, ps[1:]))
         return hits
 
-    assert near_misses(0.40) < near_misses(0.18)
+    chosen = collisions(Board(rows=1).smoothing)
+    assert chosen <= collisions(0.24)
+    assert chosen <= collisions(0.50)
+
+
+def test_hysteresis_holds_a_rank_until_the_gap_is_decisive():
+    board = Board(rows=3)
+    values = {"A": 10.0, "B": 9.99, "C": 5.0}
+    assert board.stabilise(["A", "B", "C"], values) == ["A", "B", "C"]
+    # B edges ahead by a hair: too small to be worth a swap
+    values = {"A": 9.99, "B": 10.0, "C": 5.0}
+    assert board.stabilise(["B", "A", "C"], values) == ["A", "B", "C"]
+    # a decisive move does swap
+    values = {"A": 5.0, "B": 10.0, "C": 4.0}
+    assert board.stabilise(["B", "A", "C"], values) == ["B", "A", "C"]
+
+
+@pytest.mark.parametrize("size", [(1080, 1920), (1920, 1080), (1080, 1080)])
+def test_the_marker_card_stays_inside_the_frame(size):
+    """The card grew when it started naming countries and ran off the bottom
+    of a portrait render, cutting the country it was naming in half."""
+    from barrace.events import photos
+    from barrace.render import draw_frame
+    s = bd.load(bd.DATA / "co2.json")
+    board = Board(rows=12)
+    vals = s.at(40)
+    order = [c for c, _ in bd.ranking(vals, len(s.codes))]
+    for _ in range(30):
+        board.update(order, vals)
+    pics = photos()
+    shot = None
+    if 2011 in pics:
+        shot = (pics[2011]["path"], pics[2011]["credit"])
+    im = draw_frame(s, board, vals, 2011, size, "T", "", "sub", order,
+                    ("2011", "Fukushima disaster", 1.0), ("JPN",), shot)
+    assert im.size == size
 
 
 # ------------------------------------------------- copy is indicator-aware

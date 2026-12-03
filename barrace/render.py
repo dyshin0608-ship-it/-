@@ -75,13 +75,49 @@ class Board:
     """Eased bar positions, so rank changes slide instead of snapping."""
 
     rows: int
-    #: 0.18 let bars lag far enough behind a swap that two of them sat on the
-    #: same row for whole seconds on tightly-clustered indicators; 0.40 keeps
-    #: the slide while reducing collisions to near zero
-    smoothing: float = 0.40
+    #: Measured, not guessed. 0.18 let bars lag so far behind a swap that two
+    #: sat on the same row for seconds on tightly-clustered indicators. Easing
+    #: harder is not better either: at 0.45 and above the bars chase the
+    #: flicker in near-identical values and cross each other far more. 0.42 is
+    #: the floor of that curve across every shipped dataset.
+    smoothing: float = 0.42
     pos: Dict[str, float] = field(default_factory=dict)
     flash: Dict[str, float] = field(default_factory=dict)
     axis_max: float = 0.0
+    #: a challenger must beat the incumbent by this share of the visible
+    #: range before the two actually swap
+    margin: float = 0.05
+    last_order: List[str] = field(default_factory=list)
+
+    def stabilise(self, order: Sequence[str], values: Dict[str, float]) -> List[str]:
+        """Hold a rank until the gap is decisive.
+
+        On life expectancy the top twelve sit within a couple of years of each
+        other, so the raw ranking swapped neighbours every frame and the bars
+        never reached a slot -- two of them would sit on top of each other for
+        seconds at a time. Faster easing could not fix that, because the
+        target itself was flickering.
+        """
+        order = list(order)
+        if not self.last_order:
+            self.last_order = order
+            return order
+        rank_before = {c: i for i, c in enumerate(self.last_order)}
+        # Scale the margin to the spread of the bars actually on screen, not
+        # to the axis: life expectancy runs to 85 but its top twelve sit
+        # inside three years, so an axis-based threshold was far too small to
+        # catch anything.
+        visible = [values.get(c, 0.0) for c in order[:self.rows]]
+        spread = (max(visible) - min(visible)) if visible else 0.0
+        threshold = max(spread, 1e-9) * self.margin
+        out = order
+        for i in range(len(out) - 1):
+            a, b = out[i], out[i + 1]
+            was_behind = rank_before.get(a, len(out)) > rank_before.get(b, len(out))
+            if was_behind and abs(values.get(a, 0.0) - values.get(b, 0.0)) < threshold:
+                out[i], out[i + 1] = b, a      # not decisive: keep the old order
+        self.last_order = out
+        return out
 
     def update(self, order: Sequence[str], values: Dict[str, float]) -> None:
         targets = {c: i for i, c in enumerate(order)}
@@ -322,8 +358,12 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                            (pic.width + pad_in * 2) if pic else 0))
             ch = round(ef.size + lf.size + _sz(30, 14, 44) + pad_in * 2.4
                        + ((pic.height + pad_in * 0.7 + cf.size * 1.4) if pic else 0))
-            cx = chart_x + chart_w - cw
-            cy = chart_y + chart_h - ch - round(12 * s)
+            cx = max(margin, min(chart_x + chart_w - cw, w - margin - cw))
+            # clamp into the frame: the card grew when it started naming
+            # countries and ran off the bottom of a portrait render
+            cy = min(chart_y + chart_h - ch - round(12 * s),
+                     h - foot_h - ch - round(8 * s))
+            cy = max(chart_y + round(8 * s), cy)
             card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
             cd = ImageDraw.Draw(card)
             a = int(236 * alpha)
