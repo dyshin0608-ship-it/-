@@ -1,0 +1,5 @@
+batch	from	to	lines	chars	file
+1	H01	A01	10	271	batch01_H01-A01.txt
+2	A02	C01	10	315	batch02_A02-C01.txt
+3	C02	E03	10	359	batch03_C02-E03.txt
+4	E04	G03	7	228	batch04_E04-G03.txt
