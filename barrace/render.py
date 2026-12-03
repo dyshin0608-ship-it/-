@@ -84,41 +84,11 @@ class Board:
     pos: Dict[str, float] = field(default_factory=dict)
     flash: Dict[str, float] = field(default_factory=dict)
     axis_max: float = 0.0
-    #: a challenger must beat the incumbent by this share of the visible
-    #: range before the two actually swap
-    margin: float = 0.05
-    last_order: List[str] = field(default_factory=list)
-
-    def stabilise(self, order: Sequence[str], values: Dict[str, float]) -> List[str]:
-        """Hold a rank until the gap is decisive.
-
-        On life expectancy the top twelve sit within a couple of years of each
-        other, so the raw ranking swapped neighbours every frame and the bars
-        never reached a slot -- two of them would sit on top of each other for
-        seconds at a time. Faster easing could not fix that, because the
-        target itself was flickering.
-        """
-        order = list(order)
-        if not self.last_order:
-            self.last_order = order
-            return order
-        rank_before = {c: i for i, c in enumerate(self.last_order)}
-        # Scale the margin to the spread of the bars actually on screen, not
-        # to the axis: life expectancy runs to 85 but its top twelve sit
-        # inside three years, so an axis-based threshold was far too small to
-        # catch anything.
-        visible = [values.get(c, 0.0) for c in order[:self.rows]]
-        spread = (max(visible) - min(visible)) if visible else 0.0
-        threshold = max(spread, 1e-9) * self.margin
-        out = order
-        for i in range(len(out) - 1):
-            a, b = out[i], out[i + 1]
-            was_behind = rank_before.get(a, len(out)) > rank_before.get(b, len(out))
-            if was_behind and abs(values.get(a, 0.0) - values.get(b, 0.0)) < threshold:
-                out[i], out[i + 1] = b, a      # not decisive: keep the old order
-        self.last_order = out
-        return out
-
+    # There is deliberately no rank hysteresis here. Holding a rank until a
+    # new order settled did remove the last of the bar collisions, but it
+    # left a visibly wrong order on screen in almost every frame -- CO2 drew
+    # 574 ranked below 459. Fewer rows on the tightly-clustered indicators
+    # fixed the collisions without lying about the ranking.
     def update(self, order: Sequence[str], values: Dict[str, float]) -> None:
         targets = {c: i for i, c in enumerate(order)}
         for c, target in targets.items():

@@ -290,8 +290,7 @@ def test_bars_do_not_sit_on_top_of_each_other(dataset):
     frames, collisions = 900, 0
     for f in range(frames):
         vals = s.at(start + f * step)
-        order = board.stabilise(
-            [c for c, _ in bd.ranking(vals, len(s.codes))], vals)
+        order = [c for c, _ in bd.ranking(vals, len(s.codes))]
         board.update(order, vals)
         ps = sorted(board.pos[c] for c in order[:rows] if c in board.pos)
         if any(b - a < 0.15 for a, b in zip(ps, ps[1:])):
@@ -311,8 +310,7 @@ def test_the_chosen_easing_beats_both_slower_and_faster():
         hits = 0
         for f in range(600):
             vals = s.at(start + f * step)
-            order = board.stabilise(
-                [c for c, _ in bd.ranking(vals, len(s.codes))], vals)
+            order = [c for c, _ in bd.ranking(vals, len(s.codes))]
             board.update(order, vals)
             ps = sorted(board.pos[c] for c in order[:12] if c in board.pos)
             hits += any(b - a < 0.15 for a, b in zip(ps, ps[1:]))
@@ -323,16 +321,22 @@ def test_the_chosen_easing_beats_both_slower_and_faster():
     assert chosen <= collisions(0.50)
 
 
-def test_hysteresis_holds_a_rank_until_the_gap_is_decisive():
-    board = Board(rows=3)
-    values = {"A": 10.0, "B": 9.99, "C": 5.0}
-    assert board.stabilise(["A", "B", "C"], values) == ["A", "B", "C"]
-    # B edges ahead by a hair: too small to be worth a swap
-    values = {"A": 9.99, "B": 10.0, "C": 5.0}
-    assert board.stabilise(["B", "A", "C"], values) == ["A", "B", "C"]
-    # a decisive move does swap
-    values = {"A": 5.0, "B": 10.0, "C": 4.0}
-    assert board.stabilise(["B", "A", "C"], values) == ["B", "A", "C"]
+@pytest.mark.parametrize("dataset", ["gdp.json", "co2.json",
+                                     "life_expectancy.json"])
+def test_the_bars_are_never_drawn_out_of_order(dataset):
+    """Holding a rank to damp flicker left a visibly wrong order on screen:
+    CO2 drew 574 ranked below 459. Whatever smooths the motion must not
+    touch the ranking."""
+    s = bd.load(bd.DATA / dataset)
+    rows, yps = _shipping_settings(dataset)
+    step, start = yps / 30, (len(s.years) - 1) * 0.55
+    board = Board(rows=rows)
+    for f in range(400):
+        vals = s.at(start + f * step)
+        order = [c for c, _ in bd.ranking(vals, len(s.codes))]
+        board.update(order, vals)
+        shown = [vals[c] for c in order[:rows]]
+        assert all(a >= b for a, b in zip(shown, shown[1:])), (dataset, f)
 
 
 @pytest.mark.parametrize("size", [(1080, 1920), (1920, 1080), (1080, 1080)])
