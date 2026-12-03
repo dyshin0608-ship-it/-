@@ -2,3 +2,5 @@ out/
 __pycache__/
 *.pyc
 data/wb_*_raw.json
+data/photos/*.jpg
+data/photos/*.png

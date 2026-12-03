@@ -459,3 +459,65 @@ def test_markers_can_be_turned_off_per_dataset():
     from barrace import events as ev
     assert ev.load("fertility.json") == [] or all(
         "fertility" in e.scope or not e.scope for e in ev.load("fertility.json"))
+
+
+# ------------------------------------------------------------ event photos
+
+
+def test_only_reviewed_photos_are_offered_to_the_renderer():
+    """Two filters, deliberately separate: the licence check at download time
+    keeps the set legal, the review flag keeps it relevant. A public-domain
+    photo of the wrong decade is worse than no photo."""
+    import json
+
+    from barrace import events as ev
+    if not ev.MANIFEST.exists():
+        pytest.skip("no photo manifest")
+    raw = json.loads(ev.MANIFEST.read_text(encoding="utf-8"))
+    offered = ev.photos()
+    for year, entry in raw.items():
+        if entry.get("use"):
+            assert int(year) in offered, year
+        else:
+            assert int(year) not in offered, year
+
+
+def test_every_offered_photo_is_free_licensed_and_on_disk():
+    from pathlib import Path
+
+    from barrace import events as ev
+    for year, meta in ev.photos().items():
+        assert Path(meta["path"]).exists(), year
+        licence = meta["licence"].lower()
+        assert ("public domain" in licence or "cc0" in licence
+                or licence.startswith("pd")), (year, meta["licence"])
+
+
+def test_every_offered_photo_names_its_source():
+    from barrace import events as ev
+    for year, meta in ev.photos().items():
+        assert meta["source"].startswith("http"), year
+        assert meta["title"], year
+
+
+def test_photo_years_are_years_that_have_a_marker():
+    from barrace import events as ev
+    marker_years = {e.year for e in ev.load()}
+    assert set(ev.photos()) <= marker_years
+
+
+def test_event_photo_is_cropped_to_the_requested_width_and_cached():
+    from barrace import events as ev
+    from barrace.render import _event_photo
+    pics = ev.photos()
+    if not pics:
+        pytest.skip("no photos downloaded")
+    path = next(iter(pics.values()))["path"]
+    img = _event_photo(path, 320)
+    assert img is not None and img.width == 320
+    assert _event_photo(path, 320) is img
+
+
+def test_a_missing_photo_file_does_not_raise():
+    from barrace.render import _event_photo
+    assert _event_photo("/nonexistent/none.jpg", 200) is None

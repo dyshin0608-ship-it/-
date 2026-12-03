@@ -24,6 +24,28 @@ from .data import Series, compact, ranking
 BAR_HUE = (0x33, 0x8C, 0xED)
 GRID = (0x2B, 0x2B, 0x2B)
 
+#: decoded event photos, keyed by (path, width): one race shows the same
+#: picture for a couple of hundred frames
+_photo_cache: Dict[Tuple[str, int], Optional[Image.Image]] = {}
+
+
+def _event_photo(path: str, width: int) -> Optional[Image.Image]:
+    key = (path, width)
+    if key not in _photo_cache:
+        try:
+            img = Image.open(path).convert("RGB")
+        except Exception:                      # noqa: BLE001
+            _photo_cache[key] = None
+            return None
+        target_h = round(width * 9 / 16)
+        scale = max(width / img.width, target_h / img.height)
+        img = img.resize((max(1, round(img.width * scale)),
+                          max(1, round(img.height * scale))), Image.LANCZOS)
+        left = (img.width - width) // 2
+        top = (img.height - target_h) // 2
+        _photo_cache[key] = img.crop((left, top, left + width, top + target_h))
+    return _photo_cache[key]
+
 
 @dataclass
 class Board:
@@ -86,7 +108,8 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                year: int, size=(1920, 1080), title: str = "",
                highlight: str = "", subtitle: str = "",
                order: Sequence[str] | None = None,
-               event: Optional[Tuple[str, str, float]] = None) -> Image.Image:
+               event: Optional[Tuple[str, str, float]] = None,
+               photo: Optional[Tuple[str, str]] = None) -> Image.Image:
     w, h = size
     s = w / 1920
     im = Image.new("RGB", (w, h), theme.SURFACE)
@@ -223,11 +246,18 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         if alpha > 0.02:
             ef = theme.mono(_sz(26, 13, 40))
             lf = theme.semibold(_sz(31, 15, 46))
+            cf = theme.mono_regular(_sz(18, 10, 26))
             pad_in = round(22 * s)
             tw = max(d.textlength(year_txt, font=ef),
                      d.textlength(label, font=lf))
-            cw = round(tw + pad_in * 2)
-            ch = round(ef.size + lf.size + pad_in * 2.1)
+            pic = None
+            if photo is not None:
+                pic_w = int(max(tw + pad_in * 2,
+                                min(round(w * 0.30), round(460 * s))))
+                pic = _event_photo(photo[0], pic_w - pad_in * 2)
+            cw = round(max(tw + pad_in * 2, (pic.width + pad_in * 2) if pic else 0))
+            ch = round(ef.size + lf.size + pad_in * 2.1
+                       + ((pic.height + pad_in * 0.7 + cf.size * 1.4) if pic else 0))
             cx = chart_x + chart_w - cw
             cy = chart_y + chart_h - ch - round(12 * s)
             card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
@@ -237,9 +267,19 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                                  fill=(0x24, 0x24, 0x24, a),
                                  outline=theme.FINISHED + (int(210 * alpha),),
                                  width=max(1, round(2 * s)))
-            cd.text((pad_in, pad_in * 0.6), year_txt, font=ef,
+            ty0 = pad_in * 0.6
+            if pic is not None:
+                shot = pic.convert("RGBA")
+                shot.putalpha(shot.getchannel("A").point(
+                    lambda v: int(v * alpha)))
+                card.paste(shot, (pad_in, round(pad_in * 0.7)), shot)
+                credit = f"{photo[1]}  \u00b7  Wikimedia Commons"
+                cd.text((pad_in, round(pad_in * 0.7 + pic.height + 6)), credit,
+                        font=cf, fill=theme.TEXT_FAINT + (int(255 * alpha),))
+                ty0 = pad_in * 0.7 + pic.height + cf.size * 1.4 + 8
+            cd.text((pad_in, ty0), year_txt, font=ef,
                     fill=theme.FINISHED + (int(255 * alpha),))
-            cd.text((pad_in, pad_in * 0.6 + ef.size * 1.35), label, font=lf,
+            cd.text((pad_in, ty0 + ef.size * 1.35), label, font=lf,
                     fill=theme.TEXT_PRIMARY + (int(255 * alpha),))
             im.paste(Image.alpha_composite(
                 im.crop((cx, cy, cx + cw, cy + ch)).convert("RGBA"), card

@@ -102,6 +102,7 @@ def build(args) -> str:
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     board = Board(rows=args.rows)
     marks = [] if args.no_events else ev.load(args.data or "population.json")
+    pics = {} if (args.no_events or args.no_photos) else ev.photos()
     prev_order = None
     try:
         for f in range(total_f):
@@ -116,11 +117,17 @@ def build(args) -> str:
             marker = None
             if marks:
                 hit = ev.active(marks, series.years[0] + t, args.event_hold)
+            shot = None
+            if marks:
+                hit = ev.active(marks, series.years[0] + t, args.event_hold)
                 if hit:
                     event, alpha = hit
                     marker = (str(event.year), event.label, alpha)
+                    pic = pics.get(event.year)
+                    if pic:
+                        shot = (pic["path"], pic["licence"])
             im = draw_frame(series, board, vals, series.year_label(t), (w, h),
-                            title, args.highlight, subtitle, order, marker)
+                            title, args.highlight, subtitle, order, marker, shot)
             if f < intro_f + fade_f and args.hook:
                 a = 1.0 if f < intro_f else 1.0 - (f - intro_f) / fade_f
                 im = hook_overlay(im, args.hook, a, w / 1920,
@@ -157,6 +164,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--subtitle", default="")
     p.add_argument("--hook", default="")
     p.add_argument("--primer", default="")
+    p.add_argument("--no-photos", action="store_true",
+                   help="markers without their photographs")
     p.add_argument("--no-events", action="store_true",
                    help="hide the historical markers")
     p.add_argument("--event-hold", type=float, default=2.6,

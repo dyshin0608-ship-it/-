@@ -20,11 +20,41 @@ from typing import List, Optional, Sequence
 PLAN = Path(__file__).resolve().parent.parent / "plans" / "events.json"
 
 
+PHOTOS = Path(__file__).resolve().parent.parent / "data" / "photos"
+MANIFEST = PHOTOS / "manifest.json"
+
+
 @dataclass(frozen=True)
 class Event:
     year: int
     label: str
     scope: Sequence[str]
+
+
+def photos() -> dict:
+    """year -> {path, licence, credit} for the images cleared for use.
+
+    Only entries marked `use` after review are returned. The licence filter
+    at download time keeps the set legal; this keeps it relevant, which is a
+    separate question -- a public-domain photo of the wrong decade is worse
+    than no photo.
+    """
+    if not MANIFEST.exists():
+        return {}
+    raw = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    out = {}
+    for year, entry in raw.items():
+        if not entry.get("use"):
+            continue
+        path = PHOTOS / entry.get("file", "")
+        if path.exists():
+            out[int(year)] = {
+                "path": str(path),
+                "licence": entry.get("licence", ""),
+                "title": entry.get("title", ""),
+                "source": entry.get("descriptionurl", ""),
+            }
+    return out
 
 
 def load(dataset: str = "", path: Path = PLAN) -> List[Event]:
