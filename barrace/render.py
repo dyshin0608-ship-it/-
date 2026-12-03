@@ -96,15 +96,36 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
     # tall enough for the axis labels AND the source line: at 74px they
     # collided on the same row
     foot_h = round(118 * s)
-    label_w = round(430 * s)
-    value_w = round(190 * s)
-
-    chart_x = margin + label_w
-    chart_w = w - chart_x - margin - value_w
     chart_y = head_h
     chart_h = h - head_h - foot_h
     row_h = chart_h / board.rows
     bar_h = row_h * 0.74
+
+    # Type and flags scale with the ROW, not the frame width. A vertical
+    # frame is half as wide but its rows are three times as tall, and sizing
+    # off the width alone gave 18px names beside 160px flags.
+    rs = row_h / 69.0                       # 69px is the reference row height
+
+    def _sz(base: float, lo: int, hi: int) -> int:
+        return int(max(lo, min(hi, round(base * rs))))
+
+    name_f = theme.semibold(_sz(32, 15, 54))
+    val_f = theme.mono(_sz(31, 14, 50))
+    rank_f = theme.mono_regular(_sz(26, 12, 42))
+    flag_h = max(10, min(round(bar_h * 0.74), _sz(38, 12, 64)))
+
+    # Measure the columns instead of guessing: a fixed value column clipped
+    # "7.86T" to "7.86" once the vertical layout made the digits bigger.
+    widest = max((values.get(c, 0.0) for c in board.pos), default=0.0)
+    value_w = round(d.textlength(compact(widest) + "0", font=val_f)
+                    + round(26 * s))
+    rank_w = round(d.textlength("12", font=rank_f) + round(16 * s))
+    flag_slot = flag_h * 1.45 + round(14 * s)
+    label_w = min(round(w * 0.40),
+                  max(round(230 * s) + flag_slot, flag_slot + round(170 * s)))
+
+    chart_x = round(margin + rank_w + label_w)
+    chart_w = w - chart_x - margin - value_w
 
     # ---- header -----------------------------------------------------
     tf = fit(d, title, w - margin * 2 - round(430 * s), theme.display,
@@ -131,10 +152,6 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                lab, font=gf, fill=theme.TEXT_FAINT)
 
     # ---- bars --------------------------------------------------------
-    name_f = theme.semibold(round(32 * s))
-    val_f = theme.mono(round(31 * s))
-    rank_f = theme.mono_regular(round(26 * s))
-
     # The place must come from the real ranking, not from the eased position:
     # mid-slide two bars round to the same slot, which printed a duplicate
     # place and left a gap where the other one should have been.
@@ -173,12 +190,11 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
 
         # flag first: a viewer recognises the flag before they read the word,
         # and it carries for someone who does not read the Latin alphabet
-        flag_h = max(10, round(bar_h * 0.74))
         flag_img = flags.flag(series.iso2.get(code, ""), flag_h)
         flag_w = (flag_img.width + round(14 * s)) if flag_img else 0
 
         name = series.names.get(code, code)
-        room = label_w - round(58 * s) - flag_w
+        room = label_w - round(18 * s) - flag_w
         nf = name_f
         while d.textlength(name, font=nf) > room and nf.size > 15:
             nf = theme.semibold(nf.size - 2)

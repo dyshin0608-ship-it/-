@@ -21,6 +21,7 @@ from visrace.audio import Mixer, value_to_hz
 from visrace.overlays import hook as hook_overlay
 
 from .data import explain, load, overtakes, ranking
+from .music import bed
 from .render import Board, draw_frame
 
 PRESETS = {
@@ -75,6 +76,11 @@ def build(args) -> str:
         if year != prev_year and intro_f <= f < intro_f + race_f:
             mixer.add(at, value_to_hz(0.08), "cmp", gain=0.5)
         prev_order, prev_year = order, year
+    if args.music > 0:
+        # under the bed the data events still read, but near-silence over a
+        # slow chart was most of why a blind viewer called the first cut dull
+        track = bed(total_f / fps, gain=args.music)
+        mixer.buf[:len(track)] += track
     tmpdir = tempfile.mkdtemp(prefix="barrace-")
     wav = mixer.write(os.path.join(tmpdir, "track.wav"))
 
@@ -137,6 +143,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--subtitle", default="")
     p.add_argument("--hook", default="")
     p.add_argument("--primer", default="")
+    p.add_argument("--music", type=float, default=0.5,
+                   help="gain of the generated music bed; 0 turns it off")
     p.add_argument("--crf", type=int, default=18)
     p.add_argument("--x264", default="medium")
     p.add_argument("--out", default="out/race.mp4")
