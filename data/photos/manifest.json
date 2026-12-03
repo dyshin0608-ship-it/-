@@ -1,16 +1,14 @@
 {
   "1979": {
     "year": 1979,
-    "title": "File:Top Oil Producing Countries.png",
-    "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/79/Top_Oil_Producing_Countries.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Top_Oil_Producing_Countries.png",
-    "licence": "Public domain",
-    "artist": "U.S. Energy Information Administration",
-    "credit": "https://www.eia.gov/totalenergy/data/monthly/archive/00351705.pdf (Monthly Energy Review, May 2017, Figure 11.1a)",
-    "query": "1979 oil crisis",
-    "file": "1979.jpg",
-    "use": false,
-    "review": "a line chart; a chart inside a chart video reads as a mistake"
+    "title": "File:Aankomsten, evacuees, vliegvelden, Bestanddeelnr 930-1291.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Aankomsten%2C_evacuees%2C_vliegvelden%2C_Bestanddeelnr_930-1291.jpg/960px-Aankomsten%2C_evacuees%2C_vliegvelden%2C_Bestanddeelnr_930-1291.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Aankomsten,_evacuees,_vliegvelden,_Bestanddeelnr_930-1291.jpg",
+    "licence": "CC0",
+    "artist": "Rob Croes / Anefo",
+    "credit": "http://proxy.handle.net/10648/acc4b062-d0b4-102d-bcf8-003048976d84",
+    "query": "category",
+    "file": "1979.jpg"
   },
   "1989": {
     "year": 1989,
@@ -102,5 +100,27 @@
     "file": "2020.jpg",
     "use": true,
     "review": "vaccination, unmistakably the event"
+  },
+  "1973": {
+    "year": 1973,
+    "title": "File:Bord met extra treinen, Bestanddeelnr 926-9173.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Bord_met_extra_treinen%2C_Bestanddeelnr_926-9173.jpg/960px-Bord_met_extra_treinen%2C_Bestanddeelnr_926-9173.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Bord_met_extra_treinen,_Bestanddeelnr_926-9173.jpg",
+    "licence": "CC0",
+    "artist": "Fotograaf Onbekend / Anefo",
+    "credit": "http://proxy.handle.net/10648/ac40042a-d0b4-102d-bcf8-003048976d84",
+    "query": "category",
+    "file": "1973.jpg"
+  },
+  "1991": {
+    "year": 1991,
+    "title": "File:1990s decade montage 3.0.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/1990s_decade_montage_3.0.jpg/960px-1990s_decade_montage_3.0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:1990s_decade_montage_3.0.jpg",
+    "licence": "CC BY 4.0",
+    "artist": "From a variety of images credited above.",
+    "credit": "This image includes elements  from this file:",
+    "query": "search:Dissolution of the Soviet Union",
+    "file": "1991.jpg"
   }
 }

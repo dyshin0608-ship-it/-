@@ -30,15 +30,36 @@ PHOTOS = ROOT / "data" / "photos"
 MANIFEST = PHOTOS / "manifest.json"
 API = "https://commons.wikimedia.org/w/api.php"
 
-#: Only these. "Fair use" and every CC flavour with conditions are refused:
-#: CC-BY needs on-screen attribution we cannot guarantee stays attached, and
-#: a wrong call here is a copyright claim on a monetised video.
-ACCEPTED = {"pd", "cc0", "publicdomain", "public domain"}
+#: Public domain and CC0 need nothing. CC-BY is accepted because the card
+#: burns the author and licence into the frame, which travels with the video
+#: and is how attribution is normally satisfied in one.
+#: Refused: fair use, anything non-free, and share-alike -- CC-BY-SA can be
+#: read as reaching the whole video, and that argument is not worth having.
+ACCEPTED = {"pd", "cc0", "publicdomain", "public domain", "cc-by-4.0",
+            "cc-by-3.0", "cc-by-2.5", "cc-by-2.0"}
 
 UA = "visrace-dataviz/1.0 (educational data visualisation; contact via repo)"
 
 #: Search terms per event year. Kept narrow: a vague term returns modern
 #: stock-looking images whose provenance is harder to trust.
+#: Curated Commons categories, tried before free-text search.
+CATEGORIES = {
+    1973: ["1973 oil crisis"],
+    1979: ["Iranian Revolution", "1979 oil crisis"],
+    1989: ["Fall of the Berlin Wall"],
+    1991: ["Dissolution of the Soviet Union", "1991 Soviet coup d'état attempt"],
+    1997: ["1997 Asian financial crisis"],
+    2001: ["World Trade Organization", "Doha Development Round"],
+    2004: ["Facebook", "History of Facebook"],
+    2007: ["IPhone (1st generation)", "Macworld Conference & Expo"],
+    2008: ["Financial crisis of 2007–2008", "Lehman Brothers"],
+    2010: ["Smartphones", "Mobile Internet"],
+    2011: ["Fukushima Daiichi nuclear disaster", "2011 Tōhoku earthquake and tsunami"],
+    2015: ["2015 United Nations Climate Change Conference"],
+    2020: ["COVID-19 pandemic", "COVID-19 pandemic in 2020"],
+    2022: ["2022 Russian invasion of Ukraine"],
+}
+
 QUERIES = {
     1973: ["1973 oil crisis", "1973 oil embargo gas station"],
     1979: ["1979 oil crisis", "Iranian Revolution 1979"],
@@ -61,7 +82,7 @@ QUERIES = {
 
 #: Commons rate-limits anonymous clients hard; one request per this many
 #: seconds keeps a whole run inside it.
-THROTTLE = 2.4
+THROTTLE = 3.5
 _last_call = [0.0]
 
 
@@ -91,6 +112,22 @@ def _get(url: str, binary: bool = False, tries: int = 4):
             time.sleep(3 * (attempt + 1))
 
 
+def category_members(category: str, limit: int = 24) -> list:
+    """Files in a Commons category.
+
+    A curated category beats free-text search by a wide margin: searching
+    "smartphone 2010" returned an unrelated office photo from a phone-ban
+    story, which is exactly the kind of picture that makes a viewer wonder
+    what they are looking at.
+    """
+    cat = category if category.startswith("Category:") else f"Category:{category}"
+    url = (f"{API}?action=query&format=json&generator=categorymembers"
+           f"&gcmtitle={urllib.parse.quote(cat)}&gcmtype=file&gcmlimit={limit}"
+           f"&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=800")
+    data = _get(url)
+    return list((data.get("query") or {}).get("pages", {}).values())
+
+
 def search(term: str, limit: int = 12) -> list:
     url = (f"{API}?action=query&format=json&generator=search"
            f"&gsrsearch={urllib.parse.quote(term)}&gsrnamespace=6"
@@ -115,20 +152,37 @@ def licence_of(page: dict) -> tuple:
 
 
 def acceptable(code: str, short: str) -> bool:
-    text = f"{code} {short}".lower()
-    if "fair use" in text or "non-free" in text:
-        return False
+    text = f"{code} {short}".lower().replace("\u2013", "-")
+    if any(bad in text for bad in ("fair use", "non-free", "nonfree",
+                                   "sa", "share", "nc", "nd")):
+        # "sa" would also hit "usa"; guard the common spellings explicitly
+        if any(bad in text for bad in ("-sa", "sharealike", "share alike",
+                                       "-nc", "-nd", "fair use", "non-free",
+                                       "nonfree")):
+            return False
     if any(tag in text for tag in ("cc0", "public domain", "pd-")):
         return True
-    return code.strip() in ACCEPTED
+    return code.strip() in ACCEPTED or text.strip().startswith("cc by")
+
+
+def _sources(year: int):
+    """Each category, then each search term, one API call at a time.
+
+    Fetching every category up front wasted the rate-limit budget on years
+    whose first category already had a usable image.
+    """
+    for cat in CATEGORIES.get(year, []):
+        yield f"category:{cat}", lambda c=cat: category_members(c)
+    for term in QUERIES.get(year, []):
+        yield f"search:{term}", lambda t=term: search(t)
 
 
 def pick(year: int, min_px: int = 600) -> dict | None:
-    for term in QUERIES.get(year, []):
+    for origin, fetch_pages in _sources(year):
         try:
-            pages = search(term)
+            pages = fetch_pages()
         except Exception as exc:                       # noqa: BLE001
-            print(f"  {year}: search failed ({exc})")
+            print(f"  {year}: {origin} failed ({exc})", flush=True)
             continue
         for page in pages:
             info = (page.get("imageinfo") or [{}])[0]
@@ -149,7 +203,7 @@ def pick(year: int, min_px: int = 600) -> dict | None:
                 "licence": short or code,
                 "artist": artist[:120],
                 "credit": credit[:120],
-                "query": term,
+                "query": origin,
             }
     return None
 

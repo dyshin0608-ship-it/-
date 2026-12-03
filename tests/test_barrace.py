@@ -521,3 +521,42 @@ def test_event_photo_is_cropped_to_the_requested_width_and_cached():
 def test_a_missing_photo_file_does_not_raise():
     from barrace.render import _event_photo
     assert _event_photo("/nonexistent/none.jpg", 200) is None
+
+
+@pytest.mark.parametrize("code,short,ok", [
+    ("cc0", "CC0", True),
+    ("", "Public domain", True),
+    ("", "PD-USGov", True),
+    ("cc-by-4.0", "CC BY 4.0", True),
+    ("cc-by-sa-4.0", "CC BY-SA 4.0", False),
+    ("cc-by-nc-2.0", "CC BY-NC 2.0", False),
+    ("cc-by-nd-3.0", "CC BY-ND 3.0", False),
+    ("", "Fair use", False),
+    ("", "Non-free", False),
+])
+def test_licence_filter_accepts_only_what_can_be_used(code, short, ok):
+    """Share-alike is refused on purpose: it can be read as reaching the
+    whole video, and that is not an argument worth having over a photo."""
+    from tools.fetch_photos import acceptable
+    assert acceptable(code, short) is ok
+
+
+def test_cc_by_burns_the_author_into_the_credit():
+    """Attribution in a description does not travel with a re-uploaded
+    video; attribution in the frame does."""
+    from barrace.events import credit_line
+    line = credit_line({"licence": "CC BY 4.0", "artist": "Jane Doe"})
+    assert "Jane Doe" in line and "CC BY 4.0" in line
+
+
+def test_public_domain_credit_names_the_source_without_an_author():
+    from barrace.events import credit_line
+    line = credit_line({"licence": "Public domain", "artist": "US Navy"})
+    assert "Wikimedia Commons" in line and "US Navy" not in line
+
+
+def test_credit_strips_markup_from_the_author_field():
+    from barrace.events import credit_line
+    line = credit_line({"licence": "CC BY 4.0",
+                        "artist": '<a href="/wiki/User:X">Kim</a>'})
+    assert "Kim" in line and "<" not in line and "href" not in line

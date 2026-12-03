@@ -13,6 +13,7 @@ that makes them watch.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Sequence
@@ -29,6 +30,25 @@ class Event:
     year: int
     label: str
     scope: Sequence[str]
+
+
+def credit_line(entry: dict) -> str:
+    """What has to appear on screen for this image.
+
+    Public domain and CC0 need nothing, but naming the source is cheap and
+    honest. CC-BY needs the author, so the card burns it into the frame: that
+    travels with the video, which a link in a description does not.
+    """
+    licence = (entry.get("licence") or "").strip()
+    artist = re.sub(r"<[^>]+>", "", entry.get("artist") or "")
+    artist = re.sub(r"\s+", " ", artist).strip()
+    parts = []
+    if artist and "cc by" in licence.lower():
+        parts.append(artist[:48])
+    if licence:
+        parts.append(licence[:28])
+    parts.append("Wikimedia Commons")
+    return "  \u00b7  ".join(parts)
 
 
 def photos() -> dict:
@@ -53,6 +73,8 @@ def photos() -> dict:
                 "licence": entry.get("licence", ""),
                 "title": entry.get("title", ""),
                 "source": entry.get("descriptionurl", ""),
+                "artist": entry.get("artist", ""),
+                "credit": credit_line(entry),
             }
     return out
 

@@ -125,7 +125,7 @@ def build(args) -> str:
                     marker = (str(event.year), event.label, alpha)
                     pic = pics.get(event.year)
                     if pic:
-                        shot = (pic["path"], pic["licence"])
+                        shot = (pic["path"], pic["credit"])
             im = draw_frame(series, board, vals, series.year_label(t), (w, h),
                             title, args.highlight, subtitle, order, marker, shot)
             if f < intro_f + fade_f and args.hook:

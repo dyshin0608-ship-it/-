@@ -273,8 +273,7 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                 shot.putalpha(shot.getchannel("A").point(
                     lambda v: int(v * alpha)))
                 card.paste(shot, (pad_in, round(pad_in * 0.7)), shot)
-                credit = f"{photo[1]}  \u00b7  Wikimedia Commons"
-                cd.text((pad_in, round(pad_in * 0.7 + pic.height + 6)), credit,
+                cd.text((pad_in, round(pad_in * 0.7 + pic.height + 6)), photo[1],
                         font=cf, fill=theme.TEXT_FAINT + (int(255 * alpha),))
                 ty0 = pad_in * 0.7 + pic.height + cf.size * 1.4 + 8
             cd.text((pad_in, ty0), year_txt, font=ef,
