@@ -32,6 +32,10 @@ class Event:
     scope: Sequence[str]
     #: ISO3 codes this happened to; empty means worldwide
     countries: Sequence[str] = ()
+    label_ko: str = ""
+
+    def name(self, lang: str = "en") -> str:
+        return self.label_ko if (lang == "ko" and self.label_ko) else self.label
 
     @property
     def worldwide(self) -> bool:
@@ -98,7 +102,8 @@ def load(dataset: str = "", path: Path = PLAN) -> List[Event]:
         scope = e.get("scope") or []
         if not key or not scope or key in scope:
             out.append(Event(int(e["year"]), e["label"], tuple(scope),
-                             tuple(e.get("countries") or ())))
+                             tuple(e.get("countries") or ()),
+                             e.get("label_ko", "")))
     return sorted(out, key=lambda e: e.year)
 
 

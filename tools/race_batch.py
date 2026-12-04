@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT))
 from barrace import build as rbuild  # noqa: E402
 from barrace.data import DATA, load  # noqa: E402
 from barrace.publish import copy_for, thumbnail  # noqa: E402
+from barrace.script import generate as gen_script, render_text  # noqa: E402
 
 PLAN = ROOT / "plans" / "races.json"
 PRIMER = ("Each bar is a country · longer = higher"
@@ -50,6 +51,13 @@ def render_one(job: dict) -> dict:
         thumbnail(series, ep.get("headline") or ep["title"],
                   kicker=f"{series.years[0]}-{series.years[-1]}  |  "
                          f"World Bank Open Data").save(outdir / f"{eid}.png")
+        yps = ep.get("yps", 0.3) * job.get("speed", 1.0)
+        for lang in ("en", "ko"):
+            suffix = "script.txt" if lang == "en" else "script.ko.txt"
+            lines = gen_script(series, rows=ep.get("rows", 12), yps=yps,
+                               dataset=ep["data"], lang=lang)
+            (outdir / f"{eid}.{suffix}").write_text(
+                render_text(series, lines, lang) + "\n", encoding="utf-8")
         for lang in ("en", "ko"):
             name = f"{eid}.txt" if lang == "en" else f"{eid}.ko.txt"
             (outdir / name).write_text(

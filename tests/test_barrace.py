@@ -739,3 +739,76 @@ def test_marked_bars_are_ringed_only_while_a_marker_is_up():
     ringed = draw_frame(s, board, vals, 1997, (960, 540), "T", "", "s", order,
                         ("1997", "Asian financial crisis", 1.0), ("KOR",))
     assert plain.tobytes() != ringed.tobytes()
+
+
+# ---------------------------------------------------------- narration script
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_a_script_is_produced_for_every_episode(dataset, lang):
+    from barrace.script import generate
+    s = bd.load(bd.DATA / dataset)
+    rows, yps = _shipping_settings(dataset)
+    lines = generate(s, rows=rows, yps=yps, dataset=dataset, lang=lang)
+    assert 3 <= len(lines) <= 12
+    assert all(ln.text.strip() for ln in lines)
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_script_lines_stay_inside_the_video_and_in_order(dataset):
+    from barrace.script import generate
+    s = bd.load(bd.DATA / dataset)
+    rows, yps = _shipping_settings(dataset)
+    span = len(s.years) - 1
+    total = 1.6 + span / yps + 2.6
+    lines = generate(s, rows=rows, yps=yps, dataset=dataset)
+    times = [ln.at for ln in lines]
+    assert times == sorted(times)
+    assert all(0 <= t < total for t in times)
+    assert all(b - a >= 2.2 for a, b in zip(times, times[1:]))
+
+
+def test_the_lead_change_survives_a_marker_landing_beside_it():
+    """India passing China is the line the population episode exists for,
+    and keeping whichever line came first dropped it for a COVID marker a
+    moment earlier."""
+    from barrace.script import generate
+    s = bd.load(bd.DATA / "population.json")
+    text = " ".join(ln.text for ln in
+                    generate(s, rows=12, yps=0.99, dataset="population.json"))
+    assert "India passes China" in text
+
+
+def test_scripts_do_not_claim_an_event_caused_anything():
+    """The data shows a line moving and a year with a name on it. Joining
+    the two into a cause is a finding the source cannot support."""
+    from barrace.script import generate
+    for dataset in DATASETS:
+        s = bd.load(bd.DATA / dataset)
+        rows, yps = _shipping_settings(dataset)
+        for lang in ("en", "ko"):
+            for ln in generate(s, rows=rows, yps=yps, dataset=dataset,
+                               lang=lang):
+                low = ln.text.lower()
+                for claim in ("because", "caused", "due to", "thanks to",
+                              "때문에", "덕분에", "탓에"):
+                    assert claim not in low, (dataset, ln.text)
+
+
+def test_korean_scripts_are_korean_throughout():
+    """The event labels were left in English inside Korean sentences."""
+    from barrace.script import generate
+    s = bd.load(bd.DATA / "gdp.json")
+    text = " ".join(ln.text for ln in
+                    generate(s, rows=12, yps=0.99, dataset="gdp.json", lang="ko"))
+    assert "글로벌 금융위기" in text and "Global financial crisis" not in text
+
+
+def test_statistical_country_suffixes_are_dropped_for_reading():
+    """'Korea, Rep.' belongs in a table, not in a sentence read aloud."""
+    from barrace.script import generate
+    s = bd.load(bd.DATA / "gdp.json")
+    text = " ".join(ln.text for ln in
+                    generate(s, rows=12, yps=0.99, dataset="gdp.json"))
+    assert "Rep." not in text and "Korea" in text

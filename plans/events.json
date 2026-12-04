@@ -10,7 +10,8 @@
         "co2",
         "military"
       ],
-      "countries": []
+      "countries": [],
+      "label_ko": "1차 오일쇼크"
     },
     {
       "year": 1979,
@@ -19,7 +20,8 @@
         "gdp",
         "co2"
       ],
-      "countries": []
+      "countries": [],
+      "label_ko": "2차 오일쇼크"
     },
     {
       "year": 1989,
@@ -31,7 +33,8 @@
       ],
       "countries": [
         "DEU"
-      ]
+      ],
+      "label_ko": "베를린 장벽 붕괴"
     },
     {
       "year": 1991,
@@ -44,7 +47,8 @@
       ],
       "countries": [
         "RUS"
-      ]
+      ],
+      "label_ko": "소련 해체"
     },
     {
       "year": 1997,
@@ -58,7 +62,8 @@
         "KOR",
         "THA",
         "IDN"
-      ]
+      ],
+      "label_ko": "아시아 외환위기"
     },
     {
       "year": 2001,
@@ -70,7 +75,8 @@
       ],
       "countries": [
         "CHN"
-      ]
+      ],
+      "label_ko": "중국 WTO 가입"
     },
     {
       "year": 2004,
@@ -80,7 +86,8 @@
       ],
       "countries": [
         "USA"
-      ]
+      ],
+      "label_ko": "페이스북 출시"
     },
     {
       "year": 2007,
@@ -90,7 +97,8 @@
       ],
       "countries": [
         "USA"
-      ]
+      ],
+      "label_ko": "첫 아이폰 출시"
     },
     {
       "year": 2008,
@@ -101,7 +109,8 @@
         "exports",
         "military"
       ],
-      "countries": []
+      "countries": [],
+      "label_ko": "글로벌 금융위기"
     },
     {
       "year": 2010,
@@ -109,7 +118,8 @@
       "scope": [
         "internet_users"
       ],
-      "countries": []
+      "countries": [],
+      "label_ko": "스마트폰 대중화"
     },
     {
       "year": 2011,
@@ -120,7 +130,8 @@
       ],
       "countries": [
         "JPN"
-      ]
+      ],
+      "label_ko": "후쿠시마 원전 사고"
     },
     {
       "year": 2015,
@@ -128,7 +139,8 @@
       "scope": [
         "co2"
       ],
-      "countries": []
+      "countries": [],
+      "label_ko": "파리기후협정"
     },
     {
       "year": 2020,
@@ -142,7 +154,8 @@
         "internet_users",
         "population"
       ],
-      "countries": []
+      "countries": [],
+      "label_ko": "코로나19 대유행"
     },
     {
       "year": 2022,
@@ -155,7 +168,8 @@
       "countries": [
         "UKR",
         "RUS"
-      ]
+      ],
+      "label_ko": "우크라이나 전쟁"
     }
   ]
 }
