@@ -22,7 +22,9 @@ from visrace.overlays import hook as hook_overlay
 
 from .data import explain, load, overtakes, ranking
 from . import events as ev
+from . import narrate
 from .music import bed
+from .script import generate as gen_script
 from .render import Board, draw_frame
 
 PRESETS = {
@@ -83,11 +85,23 @@ def build(args) -> str:
             fired.add(hit[0].year)
             mixer.add_chime(at, degrees=(0, 5, 12), gain=0.5)
         prev_order, prev_year = order, year
+    duration = total_f / fps
+    speech = None
+    if args.narrate and narrate.available(args.voice):
+        lines = gen_script(series, rows=args.rows, yps=args.years_per_second,
+                           fps=fps, intro=args.intro, outro=args.outro,
+                           dataset=args.data or "population.json")
+        speech, bed_gain = narrate.build_track(lines, duration, name=args.voice)
     if args.music > 0:
         # under the bed the data events still read, but near-silence over a
         # slow chart was most of why a blind viewer called the first cut dull
-        track = bed(total_f / fps, gain=args.music)
+        track = bed(duration, gain=args.music)
+        if speech is not None:
+            # the bed steps back while someone is talking, or the two fight
+            track = track * bed_gain[:len(track)]
         mixer.buf[:len(track)] += track
+    if speech is not None:
+        mixer.buf[:len(speech)] += speech
     tmpdir = tempfile.mkdtemp(prefix="barrace-")
     wav = mixer.write(os.path.join(tmpdir, "track.wav"))
 
@@ -183,6 +197,9 @@ def parser() -> argparse.ArgumentParser:
                    help="hide the historical markers")
     p.add_argument("--event-hold", type=float, default=2.6,
                    help="how many data-years a marker stays on screen")
+    p.add_argument("--narrate", action="store_true",
+                   help="speak the generated script over the race")
+    p.add_argument("--voice", default=narrate.DEFAULT_VOICE)
     p.add_argument("--music", type=float, default=0.5,
                    help="gain of the generated music bed; 0 turns it off")
     p.add_argument("--crf", type=int, default=18)

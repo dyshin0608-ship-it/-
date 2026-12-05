@@ -100,10 +100,22 @@ def test_every_language_carries_the_sourcing_claim():
 
 
 def test_both_checklists_name_the_policy_that_bites():
-    assert "inauthentic-content" in metadata.CHECKLIST["en"]
+    """The policy's own heading is "Generic or Repetitive Content"; the
+    rename to "inauthentic content" is only mentioned in a dated note."""
+    assert "Generic or Repetitive Content" in metadata.CHECKLIST["en"]
     assert "different question" in metadata.CHECKLIST["en"]
-    assert "비진정성" in metadata.CHECKLIST["ko"]
+    assert "획일적" in metadata.CHECKLIST["ko"]
     assert "채널 단위" in metadata.CHECKLIST["ko"]
+
+
+def test_checklists_tell_you_to_disclose_the_synthesised_narration():
+    """YouTube does not say whether a generic synthetic narrator counts as
+    realistic, and states that disclosing costs nothing. Guessing no is the
+    only choice with a downside."""
+    assert "disclosure" in metadata.CHECKLIST["en"].lower()
+    assert "narration" in metadata.CHECKLIST["en"]
+    assert "공개" in metadata.CHECKLIST["ko"]
+    assert "내레이션" in metadata.CHECKLIST["ko"]
 
 
 def test_both_descriptions_explain_what_a_bar_is():

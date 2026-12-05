@@ -84,21 +84,37 @@ BASE_TAGS = {
 CHECKLIST = {
     "en": """Before uploading, confirm:
   [ ] This video asks a different question from the last one (not the same
-      template with different inputs). The inauthentic-content policy is
-      judged across the channel, not per video.
-  [ ] 'Altered or synthetic content' disclosure in YouTube Studio: NOT needed.
-      Nothing here is realistic synthetic imagery of people, places or events.
-  [ ] Audio is the generated track only. No third-party music was added.
+      template with different inputs). YouTube's "Generic or Repetitive
+      Content" rule is judged across the channel, not per video.
+  [ ] GenAI disclosure in YouTube Studio: tick it if this episode has the
+      synthesised narration. YouTube's page does not say whether a generic
+      synthetic narrator counts as "realistic", and it states plainly that
+      disclosing "won't limit a video's audience or impact its eligibility
+      to earn money" -- so there is nothing to gain by guessing no.
+      A silent episode needs no disclosure: no real person, place or event
+      is depicted.
+  [ ] Audio is the generated track and the local narration only. No
+      third-party music was added. (The bed is synthesised from code, not a
+      generative model, so it is not the "AI generated music" the policy
+      names -- but say so plainly if ever asked.)
   [ ] Thumbnail is this episode's rendered card, not a borrowed image.
+  [ ] Event photographs, if any, are the public-domain or CC-BY files in the
+      manifest, with the credit drawn on screen.
   [ ] Korean title and description added under Subtitles / Languages.
 """,
     "ko": """업로드 전 확인:
   [ ] 이번 편의 질문이 지난 편과 다른가 (같은 템플릿에 입력만 바꾼 게 아닌가).
-      비진정성 콘텐츠 정책은 영상 단위가 아니라 채널 단위로 판정됩니다.
-  [ ] '수정된 콘텐츠' 공개 설정: 불필요. 실존 인물·장소·사건의 사실적 합성이
-      아닙니다.
-  [ ] 오디오는 생성된 트랙만. 외부 음원을 추가하지 않았는가.
+      '획일적·반복 콘텐츠' 정책은 영상 단위가 아니라 채널 단위로 판정됩니다.
+  [ ] 생성형 AI 공개 설정: 내레이션이 들어간 편이면 체크하세요. 공식 문서는
+      합성 내레이터가 '사실적'에 해당하는지 명시하지 않고, 공개해도
+      "노출이나 수익 자격에 영향이 없다"고 적어두었으므로 안 할 이유가 없습니다.
+      무음 편은 불필요합니다 (실존 인물·장소·사건을 묘사하지 않음).
+  [ ] 오디오는 생성된 트랙과 로컬 내레이션만. 외부 음원을 추가하지 않았는가.
+      (배경음은 생성형 모델이 아니라 코드로 합성한 것이라 정책이 말하는
+      'AI 생성 음악'과는 다르지만, 질문받으면 그대로 설명하세요.)
   [ ] 썸네일은 이 에피소드의 렌더 카드. 외부 이미지가 아닌가.
+  [ ] 사건 사진은 매니페스트의 퍼블릭 도메인·CC-BY 파일이고 출처가 화면에
+      찍혀 있는가.
   [ ] 영어 제목·설명이 기본값으로 들어가 있는가.
 """,
 }
