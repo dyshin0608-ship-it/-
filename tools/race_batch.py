@@ -45,6 +45,7 @@ def render_one(job: dict) -> dict:
             hook=ep.get("hook", ""),
             primer=PRIMER,
             highlight=ep.get("highlight", ""),
+            narrate=job.get("narrate", False),
             out=str(mp4),
         ))
         series = load(data_path)
@@ -77,6 +78,8 @@ def main(argv=None):
     p.add_argument("--ids", default="")
     p.add_argument("--outdir", default="out/races")
     p.add_argument("--preset", default="wide")
+    p.add_argument("--narrate", action="store_true",
+                   help="speak each episode's generated script over the race")
     p.add_argument("--speed", type=float, default=1.0,
                    help="multiplier on each episode's years-per-second; 3.3 "
                         "turns the 3.5-minute cuts into roughly a minute")
@@ -101,7 +104,8 @@ def main(argv=None):
         return 0
 
     jobs = [{"episode": e, "outdir": str(Path(a.outdir) / e["id"]),
-             "preset": a.preset, "speed": a.speed} for e in eps]
+             "preset": a.preset, "speed": a.speed,
+             "narrate": a.narrate} for e in eps]
     started = time.time()
     print(f"\nrendering {len(jobs)} episode(s) with {a.workers} worker(s)...\n",
           flush=True)
