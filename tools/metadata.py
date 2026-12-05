@@ -84,8 +84,8 @@ BASE_TAGS = {
 CHECKLIST = {
     "en": """Before uploading, confirm:
   [ ] This video asks a different question from the last one (not the same
-      template with different inputs). YouTube's "Generic or Repetitive
-      Content" rule is judged across the channel, not per video.
+      template with different inputs). The "Generic or Repetitive Content"
+      rule is judged across the channel, not per video.
   [ ] GenAI disclosure in YouTube Studio: tick it if this episode has the
       synthesised narration. YouTube's page does not say whether a generic
       synthetic narrator counts as "realistic", and it states plainly that
