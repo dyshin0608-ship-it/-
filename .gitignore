@@ -4,3 +4,5 @@ __pycache__/
 data/wb_*_raw.json
 data/photos/*.jpg
 data/photos/*.png
+voices/*.onnx
+voices/*.onnx.json

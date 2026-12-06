@@ -20,6 +20,22 @@ drifts into that by default, so the plan is declarative and
 Python 3.13 with `numpy` and `Pillow`; `ffmpeg` with `libx264` and `aac`;
 `pytest` to run the suite. Nothing else.
 
+## Narration
+
+Speech is synthesised in this container by Piper, so there is no API key, no
+per-video cost and nothing leaves the machine. The model weights are a
+download rather than a dependency, and they stay out of git:
+
+```bash
+pip install piper-tts
+python3 -m piper.download_voices --data-dir voices en_US-ryan-high
+python3 -m barrace.build --narrate --voice en_US-ryan-high ...
+```
+
+`--narrate` speaks the script `barrace/script.py` generates for that episode
+and lays each line at its timestamp; the music bed is ducked underneath it.
+Without a voice model present the flag is ignored and the render is silent.
+
 ## Render one video
 
 ```bash
