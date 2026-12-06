@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw
 from visrace import theme
 from visrace.render import fit
 
-from . import flags
+from . import finish, flags
 from .data import Series, compact, ranking
 
 BAR_HUE = (0x33, 0x8C, 0xED)
@@ -140,7 +140,7 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                event: Optional[Tuple[str, str, float]] = None,
                event_countries: Sequence[str] = (),
                photo: Optional[Tuple[str, str]] = None,
-               year_pulse: float = 0.0) -> Image.Image:
+               year_pulse: float = 0.0, polish_level: float = 1.0) -> Image.Image:
     w, h = size
     s = w / 1920
     im = _background((w, h))
@@ -252,7 +252,7 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
         pop = 1.0 + 0.11 * flash
         ph = bar_h * pop
         py = y - (ph - bar_h) / 2
-        radius = min(round(6 * s), int(ph // 2))
+        radius = min(round(7 * s), int(ph // 2))
         if code in marked_codes:
             ring = max(2, round(4 * s))
             d.rounded_rectangle([chart_x - ring, py - ring,
@@ -268,8 +268,22 @@ def draw_frame(series: Series, board: Board, values: Dict[str, float],
                                 radius=radius + halo,
                                 fill=theme.mix(theme.SURFACE, base,
                                                0.22 + 0.35 * flash))
-        d.rounded_rectangle([chart_x, py, chart_x + bw, py + ph],
-                            radius=radius, fill=colour)
+        # A flat fill reads as a spreadsheet. The bar gets a top-lit
+        # gradient and something to cast onto, which is most of the
+        # difference between a chart that looks made and one that looks
+        # rendered.
+        bw_i, ph_i = max(1, int(bw)), max(1, int(ph))
+        if polish_level > 0:
+            plate = finish.shadow((bw_i, ph_i), radius,
+                                  blur=max(3, round(6 * s)))
+            im.paste(plate, (int(chart_x) - plate.width // 2 + bw_i // 2,
+                             int(py) - plate.height // 2 + ph_i // 2
+                             + round(4 * s)), plate)
+            sprite = finish.bar_fill((bw_i, ph_i), colour, radius)
+            im.paste(sprite, (int(chart_x), int(py)), sprite)
+        else:
+            d.rounded_rectangle([chart_x, py, chart_x + bw, py + ph],
+                                radius=radius, fill=colour)
 
         # flag first: a viewer recognises the flag before they read the word,
         # and it carries for someone who does not read the Latin alphabet

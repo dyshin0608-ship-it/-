@@ -22,7 +22,7 @@ from visrace.overlays import hook as hook_overlay
 
 from .data import explain, load, overtakes, ranking
 from . import events as ev
-from . import narrate
+from . import finish, narrate
 from .music import bed
 from .script import generate as gen_script
 from .render import Board, draw_frame
@@ -154,11 +154,14 @@ def build(args) -> str:
                 pulse *= 0.82
             im = draw_frame(series, board, vals, shown_year, (w, h),
                             title, args.highlight, subtitle, order, marker,
-                            marker_countries, shot, pulse)
+                            marker_countries, shot, pulse, args.polish)
             if f < intro_f + fade_f and args.hook:
                 a = 1.0 if f < intro_f else 1.0 - (f - intro_f) / fade_f
                 im = hook_overlay(im, args.hook, a, w / 1920,
                                   tuple(args.primer.split("|")) if args.primer else ())
+            if args.polish > 0:
+                im = finish.polish(im, f, grain=args.polish,
+                                   vignette=args.polish)
             proc.stdin.write(im.tobytes())
             prev_order = order
             if args.verbose and f % max(1, total_f // 10) == 0:
@@ -200,6 +203,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--narrate", action="store_true",
                    help="speak the generated script over the race")
     p.add_argument("--voice", default=narrate.DEFAULT_VOICE)
+    p.add_argument("--polish", type=float, default=0.0,
+                   help="finishing pass strength: bar gradients and shadow, "
+                        "grain and vignette. 0 renders flat.")
     p.add_argument("--music", type=float, default=0.5,
                    help="gain of the generated music bed; 0 turns it off")
     p.add_argument("--crf", type=int, default=18)
