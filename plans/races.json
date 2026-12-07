@@ -7,8 +7,9 @@
       "rows": 12,
       "yps": 0.3,
       "title": "WORLD POPULATION 1960–2024",
-      "hook": "India passes China. Watch when it happens.",
-      "headline": "WHO HAS THE MOST PEOPLE?"
+      "hook": "China led for 61 straight years. Watch the year it ended.",
+      "headline": "61 YEARS AT NUMBER ONE",
+      "title_en": "China Was Number One for 61 Years. Then India Passed It."
     },
     {
       "id": "r02",
@@ -16,8 +17,9 @@
       "rows": 12,
       "yps": 0.3,
       "title": "LARGEST ECONOMIES 1960–2024",
-      "hook": "The US has led since 1960. Watch China close in.",
-      "headline": "THE WORLD'S BIGGEST ECONOMY"
+      "hook": "Nobody has taken first place from the US. Watch China try.",
+      "headline": "64 YEARS ON TOP",
+      "title_en": "The United States Has Led the World Economy Since 1960"
     },
     {
       "id": "r03",
@@ -25,8 +27,9 @@
       "rows": 12,
       "yps": 0.3,
       "title": "RICHEST COUNTRIES PER PERSON 1960–2024",
-      "hook": "The richest country per person is not the one you expect.",
-      "headline": "RICHEST PER PERSON"
+      "hook": "The richest country per person is not the one you think.",
+      "headline": "NOT WHO YOU THINK",
+      "title_en": "The Richest Country Per Person Is Not the One You Think"
     },
     {
       "id": "r04",
@@ -34,9 +37,10 @@
       "rows": 8,
       "yps": 0.3,
       "title": "LIFE EXPECTANCY 1960–2023",
-      "hook": "In 1960 nobody lived past 75 on average. Watch that change.",
-      "headline": "WHO LIVES THE LONGEST?",
-      "note": "Top twelve sit inside three years of each other, so twelve bars cross constantly; eight gives them room."
+      "hook": "In 1960 the longest-living country reached 74. Watch that fall away.",
+      "headline": "NOBODY LIVED PAST 75",
+      "note": "Top twelve sit inside three years of each other, so twelve bars cross constantly; eight gives them room.",
+      "title_en": "In 1960, Not One Country Lived Past 75"
     },
     {
       "id": "r05",
@@ -44,8 +48,9 @@
       "rows": 12,
       "yps": 0.3,
       "title": "URBAN POPULATION 1960–2024",
-      "hook": "Where do the world's city dwellers actually live?",
-      "headline": "THE WORLD MOVES TO CITIES"
+      "hook": "In 1960 most of the world lived outside a city.",
+      "headline": "THE WORLD MOVES IN",
+      "title_en": "The World Moved Into Cities, and One Country Took Most of It"
     },
     {
       "id": "r06",
@@ -53,8 +58,9 @@
       "rows": 12,
       "yps": 0.17,
       "title": "INTERNET USERS 1990–2024",
-      "hook": "In 1990 almost nobody was online. Watch what happens.",
-      "headline": "THE WHOLE WORLD GETS ONLINE"
+      "hook": "In 1990 almost nobody on Earth was online.",
+      "headline": "FROM ZERO TO EVERYONE",
+      "title_en": "In 1990 Almost Nobody Was Online. Watch 34 Years Go By."
     },
     {
       "id": "r07",
@@ -62,8 +68,9 @@
       "rows": 12,
       "yps": 0.3,
       "title": "MILITARY SPENDING 1960–2024",
-      "hook": "One country spends more than the next ten combined.",
-      "headline": "WHO SPENDS MOST ON WAR?"
+      "hook": "One country outspends the next ten put together.",
+      "headline": "MORE THAN THE NEXT TEN",
+      "title_en": "America Spends More on Its Military Than the Next 10 Countries Combined"
     },
     {
       "id": "r08",
@@ -71,8 +78,9 @@
       "rows": 12,
       "yps": 0.3,
       "title": "BIRTHS PER WOMAN 1960–2023",
-      "hook": "In 1960 the average woman had five children. Watch it fall.",
-      "headline": "HOW MANY CHILDREN?"
+      "hook": "In 1960 the average woman had five children. Watch it collapse.",
+      "headline": "RUNNING OUT OF CHILDREN",
+      "title_en": "The World Is Running Out of Children"
     },
     {
       "id": "r09",
@@ -80,8 +88,9 @@
       "rows": 12,
       "yps": 0.3,
       "title": "THE OLDEST COUNTRIES 1960–2024",
-      "hook": "Which country is growing old the fastest?",
-      "headline": "THE WORLD GROWS OLD"
+      "hook": "One country aged before anyone else. The rest are following.",
+      "headline": "JAPAN GOT OLD FIRST",
+      "title_en": "Japan Got Old First. Everyone Else Is Next."
     },
     {
       "id": "r10",
@@ -89,8 +98,10 @@
       "rows": 12,
       "yps": 0.26,
       "title": "CO2 EMISSIONS 1970–2023",
-      "hook": "The biggest emitter changed. Watch the year it happened.",
-      "headline": "WHO EMITS THE MOST?"
+      "hook": "America led emissions for 35 years. Watch 2005.",
+      "headline": "2005: THE YEAR IT FLIPPED",
+      "title_en": "The Year China Passed America"
     }
-  ]
+  ],
+  "title_note": "Every claim in title_en was checked against the shipped datasets. A hook that reads well and is not true costs the channel more than a dull one."
 }
