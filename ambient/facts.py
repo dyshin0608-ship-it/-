@@ -412,39 +412,52 @@ def richest_poorest_time() -> str:
             f"than {tidy(lo[1], article=True)} is now.")
 
 
-#: every fact, in the order they were written. Build order is shuffled.
-FACTS: tuple[Callable[[], str], ...] = (
-    military_vs_next_ten,
-    co2_crossover,
-    poorest_today_vs_rich_1980,
-    life_expectancy_time_gap,
-    korea_fertility,
-    japan_aging,
-    nigeria_young,
-    china_urban,
-    korea_exports,
-    internet_from_zero,
-    india_passes_china,
-    smallest_country,
-    us_population_doubling,
-    world_fertility_floor,
-    co2_per_head_flip,
-    gdp_leader_tiny,
-    life_expectancy_gain,
-    urban_tipping,
-    military_share,
-    exports_china,
-    aging_spread,
-    india_city_growth,
-    internet_gap,
-    gdp_per_capita_spread,
-    population_concentration,
-    japan_shrinking,
-    co2_total_growth,
-    fertility_collapse_speed,
-    richest_poorest_time,
-)
+#: Each video must ask a different question, because "Generic or Repetitive
+#: Content" is judged across a channel, not per upload: three hours of the
+#: same twenty-nine lines under a different palette is exactly the thing the
+#: policy names. Grouping the facts by subject means an upload can be about
+#: money, or about people, or about what changed, and stand on its own.
+THEMES: dict[str, tuple[Callable[[], str], ...]] = {
+    "money": (
+        military_vs_next_ten,
+        poorest_today_vs_rich_1980,
+        korea_exports,
+        gdp_leader_tiny,
+        military_share,
+        exports_china,
+        gdp_per_capita_spread,
+        richest_poorest_time,
+    ),
+    "people": (
+        korea_fertility,
+        japan_aging,
+        nigeria_young,
+        india_passes_china,
+        smallest_country,
+        us_population_doubling,
+        world_fertility_floor,
+        aging_spread,
+        population_concentration,
+        japan_shrinking,
+        fertility_collapse_speed,
+        life_expectancy_time_gap,
+        life_expectancy_gain,
+    ),
+    "change": (
+        co2_crossover,
+        china_urban,
+        internet_from_zero,
+        co2_per_head_flip,
+        urban_tipping,
+        india_city_growth,
+        internet_gap,
+        co2_total_growth,
+    ),
+}
 
+#: every fact, in the order the themes list them
+FACTS: tuple[Callable[[], str], ...] = tuple(
+    fn for group in THEMES.values() for fn in group)
 
 @dataclass(frozen=True)
 class Line:
@@ -464,10 +477,17 @@ class Line:
         return cut + "…"
 
 
-def all_lines(strict: bool = False) -> list[Line]:
-    """Every fact that still checks out against the data."""
+def all_lines(strict: bool = False, theme: str | None = None) -> list[Line]:
+    """Every fact that still checks out against the data.
+
+    With `theme`, only that group - so one upload is about money and the
+    next is about people, rather than both being the same list reshuffled.
+    """
+    if theme is not None and theme not in THEMES:
+        raise KeyError(f"unknown theme {theme!r}; have {sorted(THEMES)}")
+    chosen = THEMES[theme] if theme else FACTS
     out: list[Line] = []
-    for fn in FACTS:
+    for fn in chosen:
         try:
             out.append(Line(fn.__name__, fn()))
         except Missing:

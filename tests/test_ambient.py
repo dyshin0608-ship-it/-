@@ -130,6 +130,16 @@ def test_write_produces_the_requested_length(tmp_path: Path):
         assert abs(fh.getnframes() / sound.SAMPLE_RATE - 6.0) < 0.05
 
 
+def test_bed_lands_at_a_sane_broadcast_level(tmp_path: Path):
+    """Loud enough not to be turned up, quiet enough never to clip."""
+    path = sound.write(tmp_path / "bed.wav", 40.0)
+    with wave.open(str(path)) as fh:
+        pcm = (np.frombuffer(fh.readframes(fh.getnframes()), dtype=np.int16)
+               .astype(np.float32) / 32768.0)
+    assert 0.11 < float(np.sqrt((pcm ** 2).mean())) < 0.23
+    assert float(np.abs(pcm).max()) < 0.95, "no headroom left"
+
+
 def test_write_fades_both_ends(tmp_path: Path):
     path = sound.write(tmp_path / "bed.wav", 8.0, fade=2.0)
     with wave.open(str(path)) as fh:
@@ -255,6 +265,16 @@ def test_short_videos_thin_the_pool_rather_than_crowd_it():
         assert b.at - a.at >= 40.0
 
 
+def test_plan_ignores_upload_copy_in_the_entry():
+    """Plan entries carry a YouTube title and a thumbnail spec too."""
+    plan = Plan.from_dict({
+        "slug": "x", "title": "T", "duration": 60, "theme": "money",
+        "youtube_title": "A Long Title For YouTube",
+        "thumb": {"stat": "658x", "line": "L"},
+    })
+    assert plan.theme == "money" and plan.slug == "x"
+
+
 def test_plan_round_trips_through_a_dict():
     plan = Plan.from_dict({
         "slug": "x", "title": "T", "duration": 60,
@@ -304,6 +324,51 @@ def test_render_produces_a_playable_1080p_video(tmp_path: Path):
 
 
 # ------------------------------------------------------------------ thumbnail
+
+def test_every_planned_thumbnail_number_appears_in_its_video():
+    """A thumbnail figure the video never shows is a false promise."""
+    import json
+
+    from tools.ambient_thumbs import check
+
+    plan = json.loads(Path("plans/ambient.json").read_text(encoding="utf-8"))
+    checked = 0
+    for entry in plan["videos"]:
+        spec = entry.get("thumb")
+        if spec:
+            check(spec["stat"], entry.get("theme"))
+            checked += 1
+    assert checked == len(plan["videos"]), "a planned video has no thumbnail"
+
+
+def test_thumbnail_number_variants_match_written_out_figures():
+    from tools.ambient_thumbs import variants
+
+    assert "797 million" in variants("797M")
+    assert "9646" in variants("9,646")
+    assert "658" in variants("658x")
+
+
+def test_a_thumbnail_number_the_facts_do_not_say_is_refused():
+    from tools.ambient_thumbs import check
+
+    with pytest.raises(SystemExit):
+        check("12345678", "money")
+
+
+def test_every_planned_video_has_a_distinct_subject():
+    """Four three-hour files differing only in palette is the policy risk."""
+    import json
+
+    plan = json.loads(Path("plans/ambient.json").read_text(encoding="utf-8"))
+    videos = plan["videos"]
+    for key in ("slug", "title", "palette", "seed", "youtube_title"):
+        values = [v[key] for v in videos]
+        assert len(set(values)) == len(values), f"two videos share a {key}"
+    assert len({v["duration"] for v in videos}) > 1, "every video is the same length"
+    themes = [v.get("theme") for v in videos]
+    assert len(set(themes)) == len(themes), "two videos draw the same facts"
+
 
 def test_thumbnail_is_the_size_youtube_wants(tmp_path: Path):
     from PIL import Image

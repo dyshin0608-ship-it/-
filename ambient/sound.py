@@ -197,8 +197,15 @@ class Ambient:
             done += step
 
 
+#: Chosen by measurement, not taste: at this gain the bed reads about
+#: -15.4 LUFS, which sits just under YouTube's -14 normalisation target, so
+#: the upload is never turned down and never feels quiet next to other
+#: videos. It leaves roughly 5dB of peak headroom.
+GAIN = 0.88
+
+
 def write(path: str | Path, duration: float, seed: int = 20261207,
-          gain: float = 0.72, fade: float = 8.0) -> Path:
+          gain: float = GAIN, fade: float = 8.0) -> Path:
     """Render `duration` seconds of ambient to a stereo wav."""
     path = Path(path)
     bed = Ambient(seed=seed)

@@ -1,6 +1,54 @@
 {
-  "note": "Long-form ambient. Content is neutral by design; the hook lives in the title, the thumbnail and the facts on screen. Every on-screen line is computed and checked against data/ by ambient/facts.py, so a claim cannot go stale silently.",
+  "note": "Long-form ambient. The content is neutral by design; the hook lives in the title, the thumbnail and the lines on screen. Every on-screen line is computed and checked against data/ by ambient/facts.py, so a claim cannot go stale silently. Each video draws on a different group of facts and runs a different length, because 'Generic or Repetitive Content' is judged across the channel: four three-hour files that differ only in palette are the thing the policy names.",
   "videos": [
+    {
+      "slug": "who-has-the-money",
+      "title": "WHO ACTUALLY HAS THE MONEY",
+      "subtitle": "one hour of deep focus ambient",
+      "youtube_title": "Who Actually Has The Money — 1 Hour of Deep Focus Ambient",
+      "theme": "money",
+      "palette": "ember",
+      "duration": 3600,
+      "seed": 480219,
+      "drift": 0.9,
+      "thumb": {
+        "stat": "658x",
+        "line": "RICHEST PLACE VS POOREST",
+        "tag": "1 HOUR"
+      }
+    },
+    {
+      "slug": "where-did-everyone-go",
+      "title": "WHERE DID EVERYONE GO",
+      "subtitle": "90 minutes of ambient for sleep and study",
+      "youtube_title": "Where Did Everyone Go | 90 Minutes of Ambient for Sleep and Study",
+      "theme": "people",
+      "palette": "violet",
+      "duration": 5400,
+      "seed": 771104,
+      "drift": 0.82,
+      "thumb": {
+        "stat": "0.72",
+        "line": "BIRTHS PER WOMAN IN SOUTH KOREA",
+        "tag": "90 MIN"
+      }
+    },
+    {
+      "slug": "one-lifetime",
+      "title": "IT ALL CHANGED IN ONE LIFETIME",
+      "subtitle": "one hour of slow ambient",
+      "youtube_title": "It All Changed In One Lifetime — 1 Hour of Slow Ambient Music",
+      "theme": "change",
+      "palette": "moss",
+      "duration": 3600,
+      "seed": 330517,
+      "drift": 1.05,
+      "thumb": {
+        "stat": "797M",
+        "line": "PEOPLE CHINA MOVED INTO CITIES",
+        "tag": "1 HOUR"
+      }
+    },
     {
       "slug": "facts-that-sound-fake",
       "title": "29 FACTS THAT SOUND FAKE",
@@ -9,27 +57,12 @@
       "palette": "midnight",
       "duration": 10800,
       "seed": 20261207,
-      "drift": 1.0
-    },
-    {
-      "slug": "the-numbers-dont-care",
-      "title": "THE NUMBERS DON'T CARE WHAT YOU THINK",
-      "subtitle": "3 hours of ambient for sleep and study",
-      "youtube_title": "The Numbers Don't Care What You Think | 3 Hour Ambient for Deep Sleep",
-      "palette": "violet",
-      "duration": 10800,
-      "seed": 771104,
-      "drift": 0.82
-    },
-    {
-      "slug": "one-lifetime",
-      "title": "EVERYTHING CHANGED IN ONE LIFETIME",
-      "subtitle": "3 hours of slow ambient",
-      "youtube_title": "Everything Changed In One Lifetime — 3 Hours of Slow Ambient Music",
-      "palette": "ember",
-      "duration": 10800,
-      "seed": 480219,
-      "drift": 0.9
+      "drift": 1.0,
+      "thumb": {
+        "stat": "9,646",
+        "line": "THE ENTIRE POPULATION OF TUVALU",
+        "tag": "3 HOURS"
+      }
     }
   ]
 }

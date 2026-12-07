@@ -116,7 +116,8 @@ CHECKLIST = """업로드 전 확인:
 
 
 def build(plan: Plan, raw: dict) -> str:
-    cards = plan.cards or fact_cards(plan.duration, seed=plan.seed)
+    cards = plan.cards or fact_cards(plan.duration, seed=plan.seed,
+                                     theme=plan.theme)
     title = raw.get("youtube_title") or plan.title.title()
     out = [
         f"제목 ({len(title)}자)", "-" * 40, title, "",
@@ -142,8 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     for entry in raw["videos"]:
         if args.only and entry["slug"] != args.only:
             continue
-        plan = Plan.from_dict({k: v for k, v in entry.items()
-                               if k != "youtube_title"})
+        plan = Plan.from_dict(entry)
         text = build(plan, entry)
         path = out_dir / f"{plan.slug}-업로드안내.txt"
         path.write_text(text, encoding="utf-8")

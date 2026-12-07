@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from . import sound
@@ -87,12 +87,22 @@ class Plan:
     seed: int = 20261207
     drift: float = 1.0
     brightness: float = 1.0
+    #: which group of facts this upload is about; None uses all of them
+    theme: str | None = None
     cards: list[Card] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, raw: dict) -> "Plan":
+        """Build a plan, ignoring keys that are not render settings.
+
+        A plan entry also carries upload copy - the YouTube title, the
+        thumbnail spec - which belongs beside the render settings but is
+        not one. Dropping them here keeps every caller from having to
+        know which keys are which.
+        """
+        known = {f.name for f in fields(cls)} - {"cards"}
         cards = [Card(**c) for c in raw.get("cards", [])]
-        return cls(**{k: v for k, v in raw.items() if k != "cards"},
+        return cls(**{k: v for k, v in raw.items() if k in known},
                    cards=cards)
 
     def opening(self) -> list[Card]:
@@ -106,7 +116,8 @@ class Plan:
 
 
 def fact_cards(duration: float, seed: int = 20261207, start: float = 46.0,
-               tail: float = 40.0, hold: float = 11.0) -> list[Card]:
+               tail: float = 40.0, hold: float = 11.0,
+               theme: str | None = None) -> list[Card]:
     """Space every verified fact evenly across the running time.
 
     The order is shuffled per video so two uploads built from the same pool
@@ -116,7 +127,7 @@ def fact_cards(duration: float, seed: int = 20261207, start: float = 46.0,
     """
     from .facts import all_lines
 
-    lines = [l.text for l in all_lines()]
+    lines = [l.text for l in all_lines(theme=theme)]
     if not lines:
         return []
     rng = __import__("random").Random(seed)
@@ -214,7 +225,10 @@ def main(argv: list[str] | None = None) -> int:
     for p in plans:
         if args.minutes:
             p.duration = args.minutes * 60.0
-        print(f"[{p.slug}] {p.title}  ({p.duration / 60:.0f}분)")
+        if not p.cards:
+            p.cards = fact_cards(p.duration, seed=p.seed, theme=p.theme)
+        print(f"[{p.slug}] {p.title}  ({p.duration / 60:.0f}분, "
+              f"카드 {len(p.cards)}장)")
         path = render(p, Path(args.out))
         mb = path.stat().st_size / 1e6
         print(f"  → {path}  {mb:.0f}MB")
