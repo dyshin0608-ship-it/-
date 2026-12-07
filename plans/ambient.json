@@ -1,0 +1,35 @@
+{
+  "note": "Long-form ambient. Content is neutral by design; the hook lives in the title, the thumbnail and the facts on screen. Every on-screen line is computed and checked against data/ by ambient/facts.py, so a claim cannot go stale silently.",
+  "videos": [
+    {
+      "slug": "facts-that-sound-fake",
+      "title": "29 FACTS THAT SOUND FAKE",
+      "subtitle": "3 hours of deep focus ambient",
+      "youtube_title": "29 Facts That Sound Fake — 3 Hours of Deep Focus Ambient",
+      "palette": "midnight",
+      "duration": 10800,
+      "seed": 20261207,
+      "drift": 1.0
+    },
+    {
+      "slug": "the-numbers-dont-care",
+      "title": "THE NUMBERS DON'T CARE WHAT YOU THINK",
+      "subtitle": "3 hours of ambient for sleep and study",
+      "youtube_title": "The Numbers Don't Care What You Think | 3 Hour Ambient for Deep Sleep",
+      "palette": "violet",
+      "duration": 10800,
+      "seed": 771104,
+      "drift": 0.82
+    },
+    {
+      "slug": "one-lifetime",
+      "title": "EVERYTHING CHANGED IN ONE LIFETIME",
+      "subtitle": "3 hours of slow ambient",
+      "youtube_title": "Everything Changed In One Lifetime — 3 Hours of Slow Ambient Music",
+      "palette": "ember",
+      "duration": 10800,
+      "seed": 480219,
+      "drift": 0.9
+    }
+  ]
+}
