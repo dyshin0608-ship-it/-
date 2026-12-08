@@ -1,0 +1,12 @@
+# 9편 발음 교정표 — TTS 입력에만 적용. narration/ep9_script.tsv 원고는 바꾸지 않는다.
+# 1~8편 교정표와 분리한다. ID 가 겹치는데 문장이 전혀 달라 섞이면 안 된다.
+#
+# 9편은 영어 원고다. 금액과 숫자는 원고에 이미 영어 단어로 풀려 있어
+# (one eighth of a dollar / eleven dollars and fifty cents / thirty-one thousand
+# five hundred dollars / five billion dollars / ten percent) 따로 풀 것이 없다.
+#
+# 들어보고 틀리게 읽는 줄만 아래에 추가한다. 형식: ID<탭>교정문장
+# 후보로 지켜볼 것 — 연도를 숫자로 읽는지(1930 / 1942 / 1956 / 1958 / 1965 /
+# 1967 / 1985 / 1987 / 2006 / 2008 / 2026), B01 의 'Washington, D.C.',
+# E05 의 'Berkshire Hathaway', G01 의 'National Indemnity',
+# G03 의 'underwriting', I01 의 'Coca-Cola', J02 의 'Goldman Sachs'.
