@@ -1,492 +1,492 @@
 1
-00:00:00,000 --> 00:00:01,593
+00:00:00,000 --> 00:00:01,463
 One eighth of a dollar.
 
 2
-00:00:02,043 --> 00:00:09,175
+00:00:01,913 --> 00:00:08,417
 That tiny difference helped turn a struggling textile mill
 into the foundation of Warren Buffett's business empire.
 
 3
-00:00:09,625 --> 00:00:13,752
+00:00:08,867 --> 00:00:12,629
 But Buffett himself considered
 the original purchase a mistake.
 
 4
-00:00:14,202 --> 00:00:18,565
+00:00:13,079 --> 00:00:17,206
 His greatest achievement grew out of a
 decision he would later regret.
 
 5
-00:00:19,565 --> 00:00:23,770
+00:00:18,206 --> 00:00:22,125
 Long before Berkshire Hathaway, there
 was a boy in Omaha, Nebraska.
 
 6
-00:00:24,220 --> 00:00:29,079
+00:00:22,575 --> 00:00:27,224
 Warren Buffett was born in 1930,
 after the stock market crash.
 
 7
-00:00:29,529 --> 00:00:32,951
+00:00:27,674 --> 00:00:30,861
 As a child, he experimented with
 small businesses.
 
 8
-00:00:33,401 --> 00:00:38,417
+00:00:31,311 --> 00:00:35,883
 He bought soft drinks in packs and sold the
 bottles individually for a profit.
 
 9
-00:00:38,867 --> 00:00:40,669
+00:00:36,333 --> 00:00:38,005
 The operation was simple.
 
 10
-00:00:41,119 --> 00:00:44,933
+00:00:38,455 --> 00:00:42,060
 Buy something at one price, sell it at
 another, and keep the difference.
 
 11
-00:00:45,383 --> 00:00:46,741
+00:00:42,510 --> 00:00:43,790
 Then do it again.
 
 12
-00:00:47,741 --> 00:00:53,932
+00:00:44,790 --> 00:00:50,693
 In 1942, at eleven years old, he bought
 shares of Cities Service preferred stock.
 
 13
-00:00:54,382 --> 00:00:56,655
+00:00:51,143 --> 00:00:53,233
 He was no longer merely selling
 products.
 
 14
-00:00:57,105 --> 00:00:59,117
+00:00:53,683 --> 00:00:55,564
 The stock fell after he bought
 it.
 
 15
-00:00:59,567 --> 00:01:04,843
+00:00:56,014 --> 00:01:01,003
 When its price recovered, Buffett sold at a
 small profit rather than waiting any longer.
 
 16
-00:01:05,293 --> 00:01:07,906
+00:01:01,453 --> 00:01:03,883
 The shares subsequently climbed
 much higher.
 
 17
-00:01:08,356 --> 00:01:14,886
+00:01:04,333 --> 00:01:10,419
 That early experience exposed the difference between
 owning a business and constantly reacting to its price.
 
 18
-00:01:15,886 --> 00:01:20,144
+00:01:11,419 --> 00:01:15,442
 As a teenager in Washington,
 D.C., he delivered newspapers.
 
 19
-00:01:20,594 --> 00:01:26,315
+00:01:15,892 --> 00:01:21,326
 Early mornings and repeated routes turned small
 payments into a growing pool of savings.
 
 20
-00:01:26,765 --> 00:01:30,109
+00:01:21,776 --> 00:01:24,936
 Buffett and a friend also tried
 a pinball business.
 
 21
-00:01:30,559 --> 00:01:35,182
+00:01:25,386 --> 00:01:29,827
 A machine placed in a barbershop could earn
 money even when they were elsewhere.
 
 22
-00:01:35,632 --> 00:01:38,950
+00:01:30,277 --> 00:01:33,360
 The lesson was not that pinball
 machines were magical.
 
 23
-00:01:39,400 --> 00:01:44,677
+00:01:33,810 --> 00:01:38,721
 It was that a productive asset could generate
 income beyond the hours of its owner.
 
 24
-00:01:45,677 --> 00:01:49,961
+00:01:39,721 --> 00:01:43,743
 He kept studying businesses and
 eventually pursued formal education.
 
 25
-00:01:50,411 --> 00:01:53,833
+00:01:44,193 --> 00:01:47,276
 His interest was not limited to
 famous investors.
 
 26
-00:01:54,283 --> 00:01:56,372
+00:01:47,726 --> 00:01:49,607
 He wanted to understand their
 method.
 
 27
-00:01:56,822 --> 00:01:59,931
+00:01:50,057 --> 00:01:53,035
 Harvard Business School rejected
 his application.
 
 28
-00:02:00,381 --> 00:02:06,650
+00:01:53,485 --> 00:01:59,258
 Instead of ending his education, that setback helped send him
 toward a different school and a different teacher.
 
 29
-00:02:07,100 --> 00:02:16,452
+00:01:59,708 --> 00:02:08,485
 At Columbia, he studied under Benjamin Graham, who taught investors to look
 beyond market enthusiasm and examine what a business was actually worth.
 
 30
-00:02:16,902 --> 00:02:25,052
+00:02:08,935 --> 00:02:16,693
 Graham's approach demanded a margin of safety: a gap between what
 you pay and a conservative estimate of what you are buying.
 
 31
-00:02:25,502 --> 00:02:28,794
+00:02:17,143 --> 00:02:20,565
 It was a method built around
 uncertainty, not certainty.
 
 32
-00:02:29,244 --> 00:02:30,759
+00:02:21,015 --> 00:02:22,426
 Estimates could be wrong.
 
 33
-00:02:31,209 --> 00:02:36,146
+00:02:22,876 --> 00:02:27,421
 A disciplined investor needed room for
 errors and unpleasant surprises.
 
 34
-00:02:37,146 --> 00:02:39,863
+00:02:28,421 --> 00:02:30,955
 Buffett later worked for
 Graham's investment firm.
 
 35
-00:02:40,313 --> 00:02:47,340
+00:02:31,405 --> 00:02:37,988
 He learned to examine balance sheets, compare businesses and
 search for opportunities other investors had overlooked.
 
 36
-00:02:47,790 --> 00:02:53,249
+00:02:38,438 --> 00:02:43,506
 In 1956 he returned to Omaha and
 started an investment partnership.
 
 37
-00:02:53,699 --> 00:02:58,637
+00:02:43,956 --> 00:02:48,501
 Relatives and friends entrusted their money
 to the young investor's judgment.
 
 38
-00:02:59,087 --> 00:03:04,755
+00:02:48,951 --> 00:02:54,228
 He bought an Omaha house in 1958 for
 thirty-one thousand five hundred dollars.
 
 39
-00:03:05,205 --> 00:03:08,653
+00:02:54,678 --> 00:02:57,943
 Even as his fortune grew, that
 house remained his home.
 
 40
-00:03:09,103 --> 00:03:12,499
+00:02:58,393 --> 00:03:01,528
 The partnership grew, but the
 method had a limitation.
 
 41
-00:03:12,949 --> 00:03:16,293
+00:03:01,978 --> 00:03:05,112
 A cheap company could be cheap
 for a very good reason.
 
 42
-00:03:16,743 --> 00:03:18,206
+00:03:05,562 --> 00:03:06,869
 Berkshire would prove it.
 
 43
-00:03:19,206 --> 00:03:22,340
+00:03:07,869 --> 00:03:10,794
 Berkshire Hathaway was a textile
 manufacturer.
 
 44
-00:03:22,790 --> 00:03:26,918
+00:03:11,244 --> 00:03:14,771
 Its shares looked inexpensive compared
 with the assets on its books.
 
 45
-00:03:27,368 --> 00:03:29,510
+00:03:15,221 --> 00:03:17,232
 But the industry was in decline.
 
 46
-00:03:29,960 --> 00:03:33,042
+00:03:17,682 --> 00:03:20,608
 Buffett expected to sell his
 shares back to the company.
 
 47
-00:03:33,492 --> 00:03:38,429
+00:03:21,058 --> 00:03:25,682
 He later recalled agreeing verbally on
 eleven dollars and fifty cents per share.
 
 48
-00:03:38,879 --> 00:03:42,824
+00:03:26,132 --> 00:03:29,893
 When the written offer arrived, it was
 one eighth of a dollar lower.
 
 49
-00:03:43,274 --> 00:03:46,931
+00:03:30,343 --> 00:03:33,765
 Buffett refused it and began
 buying more stock instead.
 
 50
-00:03:47,381 --> 00:03:51,143
+00:03:34,215 --> 00:03:37,794
 By 1965 he controlled Berkshire
 Hathaway.
 
 51
-00:03:51,593 --> 00:03:57,575
+00:03:38,244 --> 00:03:43,913
 But owning a larger piece of a struggling industry
 did not make its economic problems disappear.
 
 52
-00:03:58,025 --> 00:04:04,033
+00:03:44,363 --> 00:03:49,744
 The mills required money to remain competitive,
 while competitors could make the same investments.
 
 53
-00:04:04,483 --> 00:04:08,009
+00:03:50,194 --> 00:03:53,381
 That meant spending more did not
 guarantee better profits.
 
 54
-00:04:09,009 --> 00:04:13,529
+00:03:54,381 --> 00:03:58,613
 Charlie Munger became an essential partner
 in reshaping Buffett's thinking.
 
 55
-00:04:13,979 --> 00:04:19,856
+00:03:59,063 --> 00:04:04,679
 Together they moved toward businesses with durable
 strengths, rather than merely discounted assets.
 
 56
-00:04:20,306 --> 00:04:21,638
+00:04:05,129 --> 00:04:06,331
 The difference mattered.
 
 57
-00:04:22,088 --> 00:04:26,007
+00:04:06,781 --> 00:04:10,359
 A weak business might require
 constant injections of cash.
 
 58
-00:04:26,457 --> 00:04:31,498
+00:04:10,809 --> 00:04:15,485
 A strong one might earn attractive returns
 without constantly rebuilding itself.
 
 59
-00:04:32,498 --> 00:04:38,219
+00:04:16,485 --> 00:04:21,893
 In 1967 Berkshire acquired National
 Indemnity and another insurer.
 
 60
-00:04:38,669 --> 00:04:44,521
+00:04:22,343 --> 00:04:27,854
 Insurance became a crucial source of capital for
 the company's expanding collection of businesses.
 
 61
-00:04:44,971 --> 00:04:48,654
+00:04:28,304 --> 00:04:31,779
 Insurers receive premiums before
 many claims are paid.
 
 62
-00:04:49,104 --> 00:04:55,765
+00:04:32,229 --> 00:04:38,498
 The resulting funds, known as float, can be invested
 while the insurer remains responsible for those claims.
 
 63
-00:04:56,215 --> 00:05:01,283
+00:04:38,948 --> 00:04:43,755
 That funding is valuable only if the
 insurer manages risk and pricing well.
 
 64
-00:05:01,733 --> 00:05:06,774
+00:04:44,205 --> 00:04:48,933
 Poor underwriting can turn an apparent
 advantage into a costly liability.
 
 65
-00:05:07,224 --> 00:05:11,718
+00:04:49,383 --> 00:04:53,615
 By 1985 Berkshire closed its
 textile operations.
 
 66
-00:05:12,168 --> 00:05:18,698
+00:04:54,065 --> 00:05:00,230
 The company survived not because the old business
 recovered, but because its capital had found other uses.
 
 67
-00:05:19,698 --> 00:05:26,150
+00:05:01,230 --> 00:05:07,368
 After the 1987 market crash, Berkshire started
 building a large position in Coca-Cola.
 
 68
-00:05:26,600 --> 00:05:30,467
+00:05:07,818 --> 00:05:11,580
 Buffett was investing in a brand
 with enduring global demand.
 
 69
-00:05:30,917 --> 00:05:36,246
+00:05:12,030 --> 00:05:16,967
 This was a different approach from buying a
 failing mill simply because its shares were cheap.
 
 70
-00:05:36,696 --> 00:05:39,543
+00:05:17,417 --> 00:05:20,029
 The future earning power of the
 business mattered.
 
 71
-00:05:39,993 --> 00:05:46,210
+00:05:20,479 --> 00:05:26,226
 Berkshire expanded across industries, acquiring
 companies and holding major stock investments.
 
 72
-00:05:46,660 --> 00:05:52,459
+00:05:26,676 --> 00:05:32,136
 Its strength came from allocating capital across
 businesses rather than betting on one factory.
 
 73
-00:05:53,459 --> 00:05:57,691
+00:05:33,136 --> 00:05:37,133
 In 2008, the financial system
 came under immense pressure.
 
 74
-00:05:58,141 --> 00:06:04,802
+00:05:37,583 --> 00:05:43,878
 Credit markets froze, confidence collapsed, and major
 institutions struggled to obtain new capital.
 
 75
-00:06:05,252 --> 00:06:15,623
+00:05:44,328 --> 00:05:54,020
 Berkshire agreed to invest five billion dollars in Goldman Sachs through preferred
 shares carrying a ten percent dividend, alongside warrants to buy common stock.
 
 76
-00:06:16,073 --> 00:06:17,301
+00:05:54,470 --> 00:05:55,671
 The terms mattered.
 
 77
-00:06:17,751 --> 00:06:20,938
+00:05:56,121 --> 00:05:59,021
 This was not a blind bet that
 prices would rise.
 
 78
-00:06:21,388 --> 00:06:26,638
+00:05:59,471 --> 00:06:04,356
 Berkshire negotiated a particular investment
 at a time when capital was scarce.
 
 79
-00:06:27,088 --> 00:06:32,496
+00:06:04,806 --> 00:06:09,717
 The ability to act came partly from keeping
 resources available before the crisis.
 
 80
-00:06:32,946 --> 00:06:38,170
+00:06:10,167 --> 00:06:14,973
 Cash that looked unproductive in calm
 periods became valuable in turbulent ones.
 
 81
-00:06:39,170 --> 00:06:46,537
+00:06:15,973 --> 00:06:22,974
 The empire continued to grow, encompassing railroads,
 energy, manufacturing, insurance and other operations.
 
 82
-00:06:46,987 --> 00:06:51,819
+00:06:23,424 --> 00:06:27,734
 Buffett's job increasingly involved
 deciding where capital should go next.
 
 83
-00:06:52,269 --> 00:07:01,726
+00:06:28,184 --> 00:06:36,988
 Despite his wealth, the contrast between the enormous company and his
 longtime Omaha home remained a striking feature of Buffett's public image.
 
 84
-00:07:02,176 --> 00:07:06,251
+00:06:37,438 --> 00:06:41,199
 His later years also brought an
 immense philanthropic commitment.
 
 85
-00:07:06,701 --> 00:07:13,989
+00:06:41,649 --> 00:06:48,519
 In 2006 he announced major pledges to charitable
 foundations, distributing Berkshire shares over time.
 
 86
-00:07:14,439 --> 00:07:18,958
+00:06:48,969 --> 00:06:53,201
 The scale of these gifts reflected
 decades of accumulated value.
 
 87
-00:07:19,408 --> 00:07:25,024
+00:06:53,651 --> 00:06:58,902
 The money that had once been measured in coins was
 now supporting philanthropic institutions.
 
 88
-00:07:26,024 --> 00:07:29,603
+00:06:59,902 --> 00:07:03,219
 Buffett's career was not a
 sequence of perfect decisions.
 
 89
-00:07:30,053 --> 00:07:36,740
+00:07:03,669 --> 00:07:10,017
 He made mistakes, missed opportunities, and benefited
 from the people, institutions and conditions around him.
 
 90
-00:07:37,190 --> 00:07:44,034
+00:07:10,467 --> 00:07:16,841
 His textile experience is especially revealing because
 it contradicts the myth of the flawless investor.
 
 91
-00:07:44,484 --> 00:07:47,201
+00:07:17,291 --> 00:07:19,747
 A bargain can still be a
 terrible business.
 
 92
-00:07:47,651 --> 00:07:51,047
+00:07:20,197 --> 00:07:23,331
 The lesson of his first stock
 trade was about patience.
 
 93
-00:07:51,497 --> 00:07:54,136
+00:07:23,781 --> 00:07:26,237
 The lesson of Berkshire was
 about quality.
 
 94
-00:07:54,586 --> 00:07:57,067
+00:07:26,687 --> 00:07:29,090
 Both were lessons learned
 through experience.
 
 95
-00:07:57,517 --> 00:08:03,160
+00:07:29,540 --> 00:07:34,686
 The growth of Berkshire illustrates what can
 happen when earnings are reinvested for decades.
 
 96
-00:08:03,610 --> 00:08:08,259
+00:07:35,136 --> 00:07:39,472
 But such results cannot simply be
 assumed or reproduced by everyone.
 
 97
-00:08:09,259 --> 00:08:15,947
+00:07:40,472 --> 00:07:46,794
 Warren Buffett died in December 2026, leaving a
 company that had outgrown its founder.
 
 98
-00:08:16,397 --> 00:08:20,629
+00:07:47,244 --> 00:07:51,241
 His story is a study in judgment,
 persistence and adaptation.
 
 99
-00:08:21,079 --> 00:08:25,310
+00:07:51,691 --> 00:07:54,982
 The boy who sold bottles became
 a man who allocated billions.
 
 100
-00:08:25,760 --> 00:08:30,698
+00:07:55,432 --> 00:08:00,030
 What connected those two lives was not one
 secret, but a lifetime of learning.
 
